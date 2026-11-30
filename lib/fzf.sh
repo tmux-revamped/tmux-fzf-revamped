@@ -3,11 +3,13 @@
 [ -n "${FZF_REVAMPED_FZF_LOADED:-}" ] && return 0
 FZF_REVAMPED_FZF_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
 
 fzf_revamped_format() {
@@ -15,38 +17,33 @@ fzf_revamped_format() {
 }
 
 fzf_revamped_resolve() {
-  env | FZF_REVAMPED_ROWS="${FZF_REVAMPED_SETTINGS}" FZF_REVAMPED_LIVE="$1" awk '
+  fzf_revamped_resolve_rows="${FZF_REVAMPED_SETTINGS}" fzf_revamped_resolve_values="$1" awk "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["FZF_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["FZF_REVAMPED_LIVE"], live, "\t")
+      count = split(ENVIRON["fzf_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["fzf_revamped_resolve_values"], live, "\t")
       for (i = 1; i <= count; i++) {
         split(rows[i], field, "\t")
         name[i] = field[1]
-        value[i] = (live[i] != "") ? live[i] : field[2]
-        want["FZF_REVAMPED_" toupper(field[1])] = i
+        value[i] = (live[i] != "") ? live[i] : revamped_encode(field[2])
+        key = "FZF_REVAMPED_" toupper(field[1])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
+      for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
     }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END { for (i = 1; i <= count; i++) { print name[i] "\t" value[i] } }
   '
 }
 
 fzf_revamped_setting_rows() {
-  fzf_revamped_setting_rows_format=$(fzf_revamped_format)
-  fzf_revamped_setting_rows_live=$(tmux display-message -p "${fzf_revamped_setting_rows_format}" 2>/dev/null) || fzf_revamped_setting_rows_live=""
+  fzf_revamped_setting_rows_format=$(fzf_revamped_format) || return
+  fzf_revamped_setting_rows_live=$(revamped_tmux_fields "${fzf_revamped_setting_rows_format}") || return
   fzf_revamped_resolve "${fzf_revamped_setting_rows_live}"
 }
 
 fzf_revamped_load() {
-  fzf_revamped_load_values=$(fzf_revamped_setting_rows)
+  fzf_revamped_load_values=$(fzf_revamped_setting_rows) || return
   while IFS='	' read -r fzf_revamped_load_name fzf_revamped_load_value; do
-    IFS= read -r "FZF_REVAMPED_S_${fzf_revamped_load_name}" <<EOF
-${fzf_revamped_load_value}
-EOF
+    revamped_tmux_decode "${fzf_revamped_load_value}" || return
+    eval "FZF_REVAMPED_S_${fzf_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${fzf_revamped_load_values}
 EOF
@@ -77,7 +74,8 @@ fzf_revamped_at_least() {
 
 fzf_revamped_emit() {
   for fzf_revamped_emit_arg in "$@"; do
-    FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}${fzf_revamped_emit_arg}
+    revamped_tmux_word "${fzf_revamped_emit_arg}"
+    FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
 "
   done
   FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}
@@ -94,7 +92,8 @@ fzf_revamped_send() {
     fi
     [ -z "${fzf_revamped_send_sep}" ] || set -- "$@" "${fzf_revamped_send_sep}"
     fzf_revamped_send_sep=""
-    set -- "$@" "${fzf_revamped_send_line}"
+    revamped_tmux_unword "${fzf_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${FZF_REVAMPED_PLAN}
 PLAN
@@ -130,10 +129,10 @@ fzf_revamped_carried_rows() {
 
 fzf_revamped_carried() {
   fzf_revamped_carried_out=""
-  fzf_revamped_carried_list=$(fzf_revamped_carried_rows)
+  fzf_revamped_carried_list=$(fzf_revamped_carried_rows) || return
   while IFS='	' read -r fzf_revamped_carried_name fzf_revamped_carried_value; do
     [ -n "${fzf_revamped_carried_name}" ] || continue
-    fzf_revamped_carried_out="${fzf_revamped_carried_out} --${fzf_revamped_carried_name} $(fzf_revamped_quote "${fzf_revamped_carried_value}")"
+    fzf_revamped_carried_out="${fzf_revamped_carried_out} --${fzf_revamped_carried_name} $(fzf_revamped_quote "${fzf_revamped_carried_value}")" || return
   done <<EOF
 ${fzf_revamped_carried_list}
 EOF
@@ -178,7 +177,7 @@ fzf_revamped_plan_picker() {
 }
 
 fzf_revamped_double() {
-  fzf_revamped_double_text=$(printf '%s' "$1" | sed 's/[\\"$]/\\&/g')
+  fzf_revamped_double_text=$(printf '%s' "$1" | sed 's/[\\"$]/\\&/g') || return
   printf '"%s"' "${fzf_revamped_double_text}"
 }
 
@@ -186,11 +185,11 @@ fzf_revamped_plan_broadcast() {
   fzf_revamped_bound "${FZF_REVAMPED_S_broadcast_key}" || return 0
   fzf_revamped_plan_broadcast_store="set-option -g ${FZF_REVAMPED_BROADCAST} \"%%%\""
   if ! fzf_revamped_at_least 3.2; then
-    fzf_revamped_plan_broadcast_run=$(fzf_revamped_double "${FZF_REVAMPED_TOOL} broadcast")
+    fzf_revamped_plan_broadcast_run=$(fzf_revamped_double "${FZF_REVAMPED_TOOL} broadcast") || return
     fzf_revamped_emit bind-key "${FZF_REVAMPED_S_broadcast_key}" command-prompt -p "broadcast:" "${fzf_revamped_plan_broadcast_store} ; new-window ${fzf_revamped_plan_broadcast_run}"
     return 0
   fi
-  fzf_revamped_plan_broadcast_run=$(fzf_revamped_double "${FZF_REVAMPED_TOOL} broadcast")
+  fzf_revamped_plan_broadcast_run=$(fzf_revamped_double "${FZF_REVAMPED_TOOL} broadcast") || return
   fzf_revamped_plan_broadcast_flag=""
   [ -z "${FZF_REVAMPED_BORDER}" ] || fzf_revamped_plan_broadcast_flag=" -b ${FZF_REVAMPED_BORDER}"
   fzf_revamped_emit bind-key "${FZF_REVAMPED_S_broadcast_key}" command-prompt -p "broadcast:" "${fzf_revamped_plan_broadcast_store} ; display-popup -E${fzf_revamped_plan_broadcast_flag} -w ${FZF_REVAMPED_S_popup_width} -h ${FZF_REVAMPED_S_popup_height} ${fzf_revamped_plan_broadcast_run}"
@@ -199,8 +198,7 @@ fzf_revamped_plan_broadcast() {
 fzf_revamped_plan_palette() {
   FZF_REVAMPED_TAKEN=""
   fzf_revamped_bound "${FZF_REVAMPED_S_palette_key}" || return 0
-  fzf_revamped_plan_palette_bound=$(fzf_revamped_binding "${FZF_REVAMPED_S_palette_key}")
-  # shellcheck disable=SC2034
+  fzf_revamped_plan_palette_bound=$(fzf_revamped_binding "${FZF_REVAMPED_S_palette_key}") || return
   case "${fzf_revamped_plan_palette_bound}" in
   "" | *fzf-revamped*) fzf_revamped_plan_picker "${FZF_REVAMPED_S_palette_key}" palette ;;
   *) FZF_REVAMPED_TAKEN="${FZF_REVAMPED_S_palette_key}" ;;
@@ -208,12 +206,12 @@ fzf_revamped_plan_palette() {
 }
 
 fzf_revamped_plan() {
-  fzf_revamped_load
+  fzf_revamped_load || return
   fzf_revamped_plan_raw=$(tmux -V 2>/dev/null) || fzf_revamped_plan_raw=""
-  FZF_REVAMPED_TMUX=$(fzf_revamped_parse_version "${fzf_revamped_plan_raw}")
+  FZF_REVAMPED_TMUX=$(fzf_revamped_parse_version "${fzf_revamped_plan_raw}") || return
   FZF_REVAMPED_PLAN=""
-  FZF_REVAMPED_TOOL=$(fzf_revamped_tool)
-  FZF_REVAMPED_CARRIED=$(fzf_revamped_carried)
+  FZF_REVAMPED_TOOL=$(fzf_revamped_tool) || return
+  FZF_REVAMPED_CARRIED=$(fzf_revamped_carried) || return
   FZF_REVAMPED_BORDER=$(fzf_revamped_border)
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_session_key}" "session switch"
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_window_key}" "window switch"
@@ -222,7 +220,7 @@ fzf_revamped_plan() {
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_tree_key}" tree
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_create_key}" create
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_url_key}" "urls open"
-  fzf_revamped_plan_palette
+  fzf_revamped_plan_palette || return
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_cheatsheet_key}" cheatsheet
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_process_key}" process
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_rename_key}" "rename window"
@@ -237,7 +235,7 @@ fzf_revamped_plan() {
 }
 
 fzf_revamped_apply() {
-  fzf_revamped_plan
+  fzf_revamped_plan || return
   fzf_revamped_send 2>/dev/null || fzf_revamped_apply_each
 }
 
@@ -246,7 +244,8 @@ fzf_revamped_apply_each() {
   set --
   while IFS= read -r fzf_revamped_apply_each_line; do
     if [ -n "${fzf_revamped_apply_each_line}" ]; then
-      set -- "$@" "${fzf_revamped_apply_each_line}"
+      revamped_tmux_unword "${fzf_revamped_apply_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -340,7 +339,7 @@ fzf_revamped_targets() {
 
 fzf_revamped_items() {
   if [ "$1" = session ] && [ "${FZF_REVAMPED_S_mru}" = on ]; then
-    fzf_revamped_targets session-mru
+    fzf_revamped_targets session-mru || return
     return 0
   fi
   fzf_revamped_targets "$1"
@@ -390,11 +389,11 @@ fzf_revamped_pick_one() {
 
 fzf_revamped_switcher() {
   fzf_revamped_switcher_mode=$(fzf_revamped_valid_mode "$1")
-  fzf_revamped_switcher_items=$(fzf_revamped_items "${fzf_revamped_switcher_mode}")
+  fzf_revamped_switcher_items=$(fzf_revamped_items "${fzf_revamped_switcher_mode}") || return
   [ -n "${fzf_revamped_switcher_items}" ] || return 0
   case "${FZF_REVAMPED_S_preview}" in
   on | 1)
-    fzf_revamped_switcher_tool=$(fzf_revamped_tool)
+    fzf_revamped_switcher_tool=$(fzf_revamped_tool) || return
     fzf_revamped_switcher_pick=$(fzf_revamped_pick_one "${fzf_revamped_switcher_items}" --preview "${fzf_revamped_switcher_tool} preview {1}" --preview-window=down:40%)
     ;;
   *) fzf_revamped_switcher_pick=$(fzf_revamped_pick_one "${fzf_revamped_switcher_items}") ;;
@@ -442,7 +441,7 @@ fzf_revamped_opener() {
 }
 
 fzf_revamped_nothing() {
-  fzf_revamped_nothing_text=$(printf '%s\n' "$1" | sed 's/#/##/g')
+  fzf_revamped_nothing_text=$(printf '%s\n' "$1" | sed 's/#/##/g') || return
   tmux display-message "fzf-revamped: ${fzf_revamped_nothing_text}" 2>/dev/null || :
 }
 
@@ -456,7 +455,7 @@ fzf_revamped_urls() {
   fzf_revamped_urls_pick=$(printf '%s\n' "${fzf_revamped_urls_list}" | fzf_revamped_fzf) || fzf_revamped_urls_pick=""
   [ -n "${fzf_revamped_urls_pick}" ] || return 0
   if [ "${1:-open}" = copy ]; then
-    tmux set-buffer -- "${fzf_revamped_urls_pick}"
+    tmux set-buffer -- "${fzf_revamped_urls_pick}" || return 1
     return 0
   fi
   fzf_revamped_urls_tool=$(fzf_revamped_opener)
@@ -469,8 +468,10 @@ fzf_revamped_palette() {
   fzf_revamped_palette_command=$(fzf_revamped_id_of "${fzf_revamped_palette_pick}")
   [ -n "${fzf_revamped_palette_command}" ] || return 0
   set -f
-  # shellcheck disable=SC2086
-  set -- ${fzf_revamped_palette_command}
+  set --
+  for fzf_revamped_palette_word in ${fzf_revamped_palette_command}; do
+    set -- "$@" "${fzf_revamped_palette_word}"
+  done
   set +f
   tmux "$@" 2>/dev/null || :
 }
@@ -518,13 +519,13 @@ fzf_revamped_rename() {
 fzf_revamped_each() {
   while IFS= read -r fzf_revamped_each_line; do
     fzf_revamped_each_id=$(fzf_revamped_id_of "${fzf_revamped_each_line}")
-    [ -z "${fzf_revamped_each_id}" ] || "$@" "${fzf_revamped_each_id}"
+    [ -z "${fzf_revamped_each_id}" ] || "$@" "${fzf_revamped_each_id}" || return
   done
 }
 
 fzf_revamped_multi_kill() {
   fzf_revamped_multi_kill_mode=$(fzf_revamped_valid_mode "$1")
-  fzf_revamped_multi_kill_items=$(fzf_revamped_items "${fzf_revamped_multi_kill_mode}")
+  fzf_revamped_multi_kill_items=$(fzf_revamped_items "${fzf_revamped_multi_kill_mode}") || return
   [ -n "${fzf_revamped_multi_kill_items}" ] || return 0
   fzf_revamped_multi_kill_pick=$(fzf_revamped_pick_one "${fzf_revamped_multi_kill_items}" -m)
   [ -n "${fzf_revamped_multi_kill_pick}" ] || return 0
@@ -541,7 +542,7 @@ fzf_revamped_broadcast() {
   if [ -z "${fzf_revamped_broadcast_text}" ]; then
     fzf_revamped_broadcast_text=$(tmux show-option -gqv "${FZF_REVAMPED_BROADCAST}" 2>/dev/null) || fzf_revamped_broadcast_text=""
     [ -n "${fzf_revamped_broadcast_text}" ] || return 0
-    tmux set-option -gu "${FZF_REVAMPED_BROADCAST}"
+    tmux set-option -gu "${FZF_REVAMPED_BROADCAST}" || return 1
   fi
   fzf_revamped_broadcast_items=$(fzf_revamped_targets pane)
   [ -n "${fzf_revamped_broadcast_items}" ] || return 0
@@ -566,8 +567,8 @@ fzf_revamped_last() {
 }
 
 fzf_revamped_move_window() {
-  [ -t 0 ] || fzf_revamped_usage "no session given"
-  fzf_revamped_move_window_items=$(fzf_revamped_targets window)
+  [ -t 0 ] || fzf_revamped_usage "no session given" || return
+  fzf_revamped_move_window_items=$(fzf_revamped_targets window) || return
   [ -n "${fzf_revamped_move_window_items}" ] || return 0
   fzf_revamped_move_window_pick=$(fzf_revamped_pick_one "${fzf_revamped_move_window_items}")
   fzf_revamped_move_window_id=$(fzf_revamped_id_of "${fzf_revamped_move_window_pick}")
@@ -580,21 +581,21 @@ fzf_revamped_move_window() {
 }
 
 fzf_revamped_lines() {
-  printf '%s' "${FZF_REVAMPED_PLAN}" | awk 'NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${FZF_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 fzf_revamped_json() {
-  printf '%s' "${FZF_REVAMPED_PLAN}" | awk '
-    function quote(s,    out, i, c) {
+  printf '%s' "${FZF_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -607,7 +608,7 @@ fzf_revamped_bindings() {
 }
 
 fzf_revamped_setting_name() {
-  fzf_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  fzf_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${FZF_REVAMPED_NAMES} " in
   *" ${fzf_revamped_setting_name_raw} "*) printf '%s\n' "${fzf_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;

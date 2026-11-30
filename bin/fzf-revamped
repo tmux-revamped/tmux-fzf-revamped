@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 fzf_revamped_self="$0"
 case "${fzf_revamped_self}" in
 */*) ;;
-*) fzf_revamped_self="$(command -v -- "${fzf_revamped_self}")" ;;
+*) fzf_revamped_self="$(command -v -- "${fzf_revamped_self}")" || exit ;;
 esac
 fzf_revamped_lib="$(cd "${fzf_revamped_self%/*}/../lib" && pwd)" || exit 1
 for fzf_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(FZF_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,29 +17,29 @@ done
 REVAMPED_LIB="${fzf_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/fzf.sh
-. "${REVAMPED_LIB}/fzf.sh"
+. "${REVAMPED_LIB}/fzf.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/arrange.sh
-. "${REVAMPED_LIB}/arrange.sh"
+. "${REVAMPED_LIB}/arrange.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/pickers.sh
-. "${REVAMPED_LIB}/pickers.sh"
+. "${REVAMPED_LIB}/pickers.sh" || exit
 
 fzf_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=fzf-revamped REVAMPED_UI_VERSION="${FZF_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="every session, window and pane in fzf"
   if [ -n "${FZF_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${FZF_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=FZF_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 fzf_revamped_usage() {
-  fzf_revamped_interface
+  fzf_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -167,8 +167,7 @@ fzf_revamped_doctor_optional() {
 }
 
 fzf_revamped_doctor_settings() {
-  fzf_revamped_doctor_settings_rows=$(fzf_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  fzf_revamped_doctor_settings_rows=$(fzf_revamped_setting_rows) || return
   revamped_doctor_settings "${FZF_REVAMPED_KINDS}" "${fzf_revamped_doctor_settings_rows}"
 }
 
@@ -179,36 +178,36 @@ fzf_revamped_doctor() {
   fzf_revamped_doctor_optional opener "${fzf_revamped_doctor_opener}" "urls open needs xdg-open or open"
   fzf_revamped_doctor_zoxide=$(command -v zoxide 2>/dev/null) || fzf_revamped_doctor_zoxide=""
   fzf_revamped_doctor_optional zoxide "${fzf_revamped_doctor_zoxide}" "the zoxide picker needs zoxide"
-  fzf_revamped_plan
+  fzf_revamped_plan || return
   fzf_revamped_doctor_projects=$(fzf_revamped_projects_file)
   [ -r "${fzf_revamped_doctor_projects}" ] || fzf_revamped_doctor_projects=""
   fzf_revamped_doctor_optional projects "${fzf_revamped_doctor_projects}" "the projects picker needs a file, one folder per line; see @fzf_revamped_projects"
   [ -z "${FZF_REVAMPED_TAKEN}" ] || revamped_doctor_line "prefix ${FZF_REVAMPED_TAKEN}" warn "already bound, so the palette has no key; set @fzf_revamped_palette_key"
-  fzf_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed grep tr sort cut ps
-  revamped_doctor_finish
+  fzf_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed grep tr sort cut ps || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 fzf_revamped_list() {
-  fzf_revamped_plan
+  fzf_revamped_plan || return
   if [ -n "${fzf_revamped_json}" ]; then
-    fzf_revamped_json
+    fzf_revamped_json || return
     return 0
   fi
   fzf_revamped_lines
 }
 
 fzf_revamped_apply_command() {
-  fzf_revamped_apply
-  fzf_revamped_count=$(fzf_revamped_bindings)
+  fzf_revamped_apply || return
+  fzf_revamped_count=$(fzf_revamped_bindings) || return
   printf 'Applied. %s keys are bound.\n' "${fzf_revamped_count}"
 }
 
 fzf_revamped_menu() {
-  revamped_cli_require_terminal
-  fzf_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  fzf_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${fzf_revamped_choice}" in
   "List the bindings") fzf_revamped_list ;;
   "Apply them now") fzf_revamped_apply_command ;;
@@ -230,18 +229,18 @@ fzf_revamped_dispatch() {
 
 fzf_revamped_known() {
   [ "$1" != --theme ] || return 0
-  fzf_revamped_known_name=$(fzf_revamped_setting_name "$1")
+  fzf_revamped_known_name=$(fzf_revamped_setting_name "$1") || return
   [ -n "${fzf_revamped_known_name}" ] || fzf_revamped_usage "unknown option '$1'"
 }
 
 fzf_revamped_set() {
-  fzf_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  fzf_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "FZF_REVAMPED_${fzf_revamped_set_upper}=$2"
 }
 
 fzf_revamped_option() {
-  fzf_revamped_option_name=$(fzf_revamped_setting_name "$1")
-  [ -n "${fzf_revamped_option_name}" ] || fzf_revamped_usage "unknown option '$1'"
+  fzf_revamped_option_name=$(fzf_revamped_setting_name "$1") || return
+  [ -n "${fzf_revamped_option_name}" ] || fzf_revamped_usage "unknown option '$1'" || return
   fzf_revamped_set "${fzf_revamped_option_name}" "$2"
 }
 
@@ -257,19 +256,19 @@ fzf_revamped_main() {
     0:--json) fzf_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${fzf_revamped_arg}" ;;
     0:--theme=*) fzf_revamped_theme="${fzf_revamped_arg#--theme=}" ;;
-    0:--*=*) fzf_revamped_option "${fzf_revamped_arg%%=*}" "${fzf_revamped_arg#*=}" ;;
+    0:--*=*) fzf_revamped_option "${fzf_revamped_arg%%=*}" "${fzf_revamped_arg#*=}" || return ;;
     0:--*)
-      fzf_revamped_known "${fzf_revamped_arg}"
-      [ "${fzf_revamped_count}" -gt 0 ] || fzf_revamped_usage "option '${fzf_revamped_arg}' needs a value"
+      fzf_revamped_known "${fzf_revamped_arg}" || return
+      [ "${fzf_revamped_count}" -gt 0 ] || fzf_revamped_usage "option '${fzf_revamped_arg}' needs a value" || return
       if [ "${fzf_revamped_arg}" = --theme ]; then
         fzf_revamped_theme="$1"
       else
-        fzf_revamped_option "${fzf_revamped_arg}" "$1"
+        fzf_revamped_option "${fzf_revamped_arg}" "$1" || return
       fi
       shift
       fzf_revamped_count=$((fzf_revamped_count - 1))
       ;;
-    0:-?*) fzf_revamped_usage "unknown option '${fzf_revamped_arg}'" ;;
+    0:-?*) fzf_revamped_usage "unknown option '${fzf_revamped_arg}'" || return ;;
     *) set -- "$@" "${fzf_revamped_arg}" ;;
     esac
   done
@@ -279,31 +278,31 @@ fzf_revamped_main() {
 fzf_revamped_run() {
   fzf_revamped_run_theme="$1"
   shift
-  [ -z "${fzf_revamped_json}" ] || [ "${1:-}" = list ] || fzf_revamped_usage "option '--json' works only with list"
+  [ -z "${fzf_revamped_json}" ] || [ "${1:-}" = list ] || fzf_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) fzf_revamped_apply ;;
   session | window | pane)
-    fzf_revamped_load
+    fzf_revamped_load || return
     fzf_revamped_switcher "$1" "${2:-switch}"
     ;;
   tree | create | palette | cheatsheet | zoxide | last | projects)
-    fzf_revamped_load
+    fzf_revamped_load || return
     "fzf_revamped_$1"
     ;;
   urls | process | rename | broadcast | preview)
-    fzf_revamped_load
+    fzf_revamped_load || return
     "fzf_revamped_$1" "${2:-}"
     ;;
   multi-kill)
-    fzf_revamped_load
+    fzf_revamped_load || return
     fzf_revamped_multi_kill "${2:-session}"
     ;;
   move-window) fzf_revamped_move_window "${2:-move}" ;;
   arrange) fzf_revamped_arrange "${2:-}" ;;
   buffers) fzf_revamped_buffers "${2:-paste}" ;;
   *)
-    fzf_revamped_interface
-    revamped_cli_start "${fzf_revamped_run_theme}"
+    fzf_revamped_interface || return
+    revamped_cli_start "${fzf_revamped_run_theme}" || return
     fzf_revamped_dispatch "$@"
     ;;
   esac

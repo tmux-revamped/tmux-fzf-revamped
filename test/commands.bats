@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -14,8 +13,9 @@ setup() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/fzf-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/fzf-revamped" "$@"
 }
 
 plain_tty() {
@@ -38,10 +38,10 @@ plain_tty() {
 
 @test "commands - list --json prints one JSON object" {
   # Arrange
-  export FZF_REVAMPED_PALETTE_KEY=off
+  local fzf_revamped_palette_key=off
 
   # Act
-  tool list --json
+  FZF_REVAMPED_PALETTE_KEY="${fzf_revamped_palette_key}" tool list --json
 
   # Assert
   [[ "${output}" == '{"bindings":[]}' ]]
@@ -49,10 +49,11 @@ plain_tty() {
 
 @test "commands - an option in both forms wins over the environment" {
   # Arrange
-  export FZF_REVAMPED_PALETTE_KEY=a FZF_REVAMPED_POPUP_WIDTH=10%
+  local fzf_revamped_palette_key=a
+  export FZF_REVAMPED_POPUP_WIDTH=10%
 
   # Act
-  tool --palette-key=b --popup-width 50% list
+  FZF_REVAMPED_PALETTE_KEY="${fzf_revamped_palette_key}" tool --palette-key=b --popup-width 50% list
 
   # Assert
   [[ "${output}" == "bind-key b display-popup -E -b rounded -w 50% -h 50% "* ]]
@@ -61,10 +62,11 @@ plain_tty() {
 @test "commands - apply sends the plan in one tmux call and prints nothing" {
   # Arrange
   export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/fzf-revamped" apply
+  run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/fzf-revamped" apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -170,7 +172,8 @@ plain_tty() {
 
 @test "commands - an inherited guard variable of the plugin is ignored" {
   # Arrange
-  export FZF_REVAMPED_FZF_LOADED=1 FZF_REVAMPED_CORE_LOADED=1
+  export FZF_REVAMPED_FZF_LOADED=1
+  export FZF_REVAMPED_CORE_LOADED=1
 
   # Act
   tool version
@@ -209,7 +212,7 @@ plain_tty() {
 @test "commands - doctor reports a missing picker and a key someone else holds" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-keys ]; then printf "%%s\\n" "bind-key -T prefix M-f display-message mine"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-keys ]; then printf \"%%s\\\\n\" \"bind-key -T prefix M-f display-message mine\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
   harness_hide fzf xdg-open open zoxide
 

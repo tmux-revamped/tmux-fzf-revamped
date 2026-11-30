@@ -1,5 +1,10 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2207
+
+_fzf_revamped_reply() {
+  local words
+  words=$(compgen "$@") || :
+  IFS=$'\n' read -r -d '' -a COMPREPLY <<<"${words}" || :
+}
 
 _fzf_revamped() {
   local cur prev
@@ -8,51 +13,51 @@ _fzf_revamped() {
 
   case "${prev}" in
   --theme)
-    COMPREPLY=($(compgen -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}"))
+    _fzf_revamped_reply -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}" || :
     return
     ;;
   --popup-border)
-    COMPREPLY=($(compgen -W "rounded single double heavy simple padded none" -- "${cur}"))
+    _fzf_revamped_reply -W "rounded single double heavy simple padded none" -- "${cur}" || :
     return
     ;;
   --preview)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _fzf_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --mru)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _fzf_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   session | window | pane)
-    COMPREPLY=($(compgen -W "switch kill" -- "${cur}"))
+    _fzf_revamped_reply -W "switch kill" -- "${cur}" || :
     return
     ;;
   urls)
-    COMPREPLY=($(compgen -W "open copy" -- "${cur}"))
+    _fzf_revamped_reply -W "open copy" -- "${cur}" || :
     return
     ;;
   move-window)
-    COMPREPLY=($(compgen -W "move link" -- "${cur}"))
+    _fzf_revamped_reply -W "move link" -- "${cur}" || :
     return
     ;;
   arrange)
-    COMPREPLY=($(compgen -W "join break swap layout resize" -- "${cur}"))
+    _fzf_revamped_reply -W "join break swap layout resize" -- "${cur}" || :
     return
     ;;
   buffers)
-    COMPREPLY=($(compgen -W "paste delete" -- "${cur}"))
+    _fzf_revamped_reply -W "paste delete" -- "${cur}" || :
     return
     ;;
   --projects)
-    COMPREPLY=($(compgen -f -- "${cur}"))
+    _fzf_revamped_reply -f -- "${cur}" || :
     return
     ;;
   rename)
-    COMPREPLY=($(compgen -W "session window" -- "${cur}"))
+    _fzf_revamped_reply -W "session window" -- "${cur}" || :
     return
     ;;
   multi-kill)
-    COMPREPLY=($(compgen -W "session window pane" -- "${cur}"))
+    _fzf_revamped_reply -W "session window pane" -- "${cur}" || :
     return
     ;;
   --palette-key | --session-key | --window-key | --pane-key | --kill-key | --tree-key | --create-key | --url-key | --cheatsheet-key | --process-key | --rename-key | --multikill-key | --broadcast-key | --zoxide-key | --last-key | --move-key | --arrange-key | --buffer-key | --projects-key | --popup-width | --popup-height)
@@ -61,7 +66,7 @@ _fzf_revamped() {
   *) ;;
   esac
 
-  COMPREPLY=($(compgen -W "apply list session window pane tree create urls palette cheatsheet process rename multi-kill broadcast zoxide last move-window arrange buffers projects preview doctor version help --json --theme --palette-key --session-key --window-key --pane-key --kill-key --tree-key --create-key --url-key --cheatsheet-key --process-key --rename-key --multikill-key --broadcast-key --zoxide-key --last-key --move-key --arrange-key --buffer-key --projects-key --popup-width --popup-height --popup-border --preview --mru --projects" -- "${cur}"))
+  _fzf_revamped_reply -W "apply list session window pane tree create urls palette cheatsheet process rename multi-kill broadcast zoxide last move-window arrange buffers projects preview doctor version help --json --theme --palette-key --session-key --window-key --pane-key --kill-key --tree-key --create-key --url-key --cheatsheet-key --process-key --rename-key --multikill-key --broadcast-key --zoxide-key --last-key --move-key --arrange-key --buffer-key --projects-key --popup-width --popup-height --popup-border --preview --mru --projects" -- "${cur}" || :
 }
 
 complete -F _fzf_revamped fzf-revamped

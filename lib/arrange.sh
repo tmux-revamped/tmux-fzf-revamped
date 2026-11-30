@@ -3,7 +3,7 @@
 [ -n "${FZF_REVAMPED_ARRANGE_LOADED:-}" ] && return 0
 FZF_REVAMPED_ARRANGE_LOADED=1
 
-# shellcheck source=SCRIPTDIR/fzf.sh
+# shellcheck source=SCRIPTDIR/../lib/fzf.sh
 . "${REVAMPED_LIB:?}/fzf.sh"
 
 fzf_revamped_arrange_actions() {
@@ -90,11 +90,11 @@ fzf_revamped_arrange() {
   fi
   [ -n "${fzf_revamped_arrange_action}" ] || return 0
   fzf_revamped_arrange_raw=$(tmux -V 2>/dev/null) || fzf_revamped_arrange_raw=""
-  FZF_REVAMPED_TMUX=$(fzf_revamped_parse_version "${fzf_revamped_arrange_raw}")
+  FZF_REVAMPED_TMUX=$(fzf_revamped_parse_version "${fzf_revamped_arrange_raw}") || return
   fzf_revamped_arrange_here=$(tmux display-message -p '#{pane_id}	#{window_id}' 2>/dev/null) || fzf_revamped_arrange_here=""
   fzf_revamped_arrange_pane="${fzf_revamped_arrange_here%%"${FZF_REVAMPED_TAB}"*}"
   [ -n "${fzf_revamped_arrange_pane}" ] || return 0
-  fzf_revamped_arrange_list=$(fzf_revamped_arrange_items "${fzf_revamped_arrange_action}" "${fzf_revamped_arrange_pane}" "${fzf_revamped_arrange_here#*"${FZF_REVAMPED_TAB}"}")
+  fzf_revamped_arrange_list=$(fzf_revamped_arrange_items "${fzf_revamped_arrange_action}" "${fzf_revamped_arrange_pane}" "${fzf_revamped_arrange_here#*"${FZF_REVAMPED_TAB}"}") || return
   fzf_revamped_arrange_picked=$(fzf_revamped_arrange_pick "${fzf_revamped_arrange_list}")
   [ -n "${fzf_revamped_arrange_picked}" ] || return 0
   fzf_revamped_arrange_run "${fzf_revamped_arrange_action}" "${fzf_revamped_arrange_picked}" "${fzf_revamped_arrange_pane}"

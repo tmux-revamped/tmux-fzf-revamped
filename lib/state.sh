@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${FZF_REVAMPED_STATE_LOADED:-}" ] && return 0
 FZF_REVAMPED_STATE_LOADED=1
@@ -66,6 +65,5 @@ FZF_REVAMPED_TOOL=""
 FZF_REVAMPED_CARRIED=""
 FZF_REVAMPED_TAKEN=""
 FZF_REVAMPED_BORDER=""
-REVAMPED_LOG_NS=fzf-revamped
 FZF_REVAMPED_KINDS='preview	on 1 off 0
 mru	on off'

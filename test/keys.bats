@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pickers_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pickers_helpers.bash"
@@ -175,7 +174,7 @@ bats_require_minimum_version 1.5.0
 
 @test "urls - pressing its key hands the picked URL to the opener" {
   # Arrange
-  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/opened" >"${BATS_TEST_TMPDIR}/stubs/xdg-open"
+  printf "#!/bin/sh\\nprintf \"%%s\\\\n\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/opened" >"${BATS_TEST_TMPDIR}/stubs/xdg-open"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/xdg-open"
   tmux send-keys -t test:0 'echo see https://github.com/tmux-revamped/tmux-fzf-revamped/issues.' Enter
   wait_for tmux_shows test:0 'see https://github.com/tmux-revamped/tmux-fzf-revamped/issues.'

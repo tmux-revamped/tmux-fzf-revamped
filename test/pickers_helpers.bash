@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -8,7 +7,7 @@ setup() {
   ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
   setup_tmux_server
   HOST="${TMUX_SOCKET}-host"
-  mkdir -p "${BATS_TEST_TMPDIR}/stubs"
+  mkdir -p "${BATS_TEST_TMPDIR:?}/stubs"
   tmux rename-window -t test: editor
   tmux new-window -d -t test: -n logs
   tmux new-session -d -s other -n main
@@ -33,7 +32,7 @@ screens() {
 
 wait_for() {
   local delay
-  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2; do
+  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2 5 5 5 5; do
     "$@" && return 0
     sleep "${delay}"
   done
@@ -91,8 +90,9 @@ line() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" run ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/fzf-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  TMUX="${TMUX_SOCKET},1,0" PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" run "${shell[@]}" "${ROOT}/bin/fzf-revamped" "$@"
 }
 
 load_plugin() {

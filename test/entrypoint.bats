@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pickers_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pickers_helpers.bash"
@@ -211,7 +210,7 @@ bats_require_minimum_version 1.5.0
 
 @test "urls - open hands the URL to the opener, copy fills a tmux buffer" {
   # Arrange
-  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/opened" >"${BATS_TEST_TMPDIR}/stubs/xdg-open"
+  printf "#!/bin/sh\\nprintf \"%%s\\\\n\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/opened" >"${BATS_TEST_TMPDIR}/stubs/xdg-open"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/xdg-open"
   tmux send-keys -t test:0 'echo see https://github.com/tmux-revamped/tmux-fzf-revamped.' Enter
   wait_for tmux_shows test:0 'see https://github.com/tmux-revamped/tmux-fzf-revamped.'
@@ -504,4 +503,41 @@ bats_require_minimum_version 1.5.0
   # Assert
   [[ "${status}" -eq 1 ]]
   [[ "${output}" == "fzf-revamped: no session given. run 'fzf-revamped help' for usage." ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${FZF_REVAMPED_SETTINGS}" | cut -f 1' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@fzf_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+
+  # Act
+  tmux run-shell "'${ROOT}/fzf-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/fzf.sh\"; FZF_REVAMPED_PLAN=; fzf_revamped_emit set-option -g @several \"\$2\"; fzf_revamped_lines; fzf_revamped_json; fzf_revamped_send; FZF_REVAMPED_PLAN=; fzf_revamped_emit set-option -g @again \"\$2\"; fzf_revamped_apply_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

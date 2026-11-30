@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pickers_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pickers_helpers.bash"
@@ -188,32 +187,32 @@ offered() {
 
 @test "projects - with no option the file is read from the config folder" {
   # Arrange
-  export XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config"
-  mkdir -p "${XDG_CONFIG_HOME}/fzf-revamped" "${BATS_TEST_TMPDIR}/work/api"
-  printf '%s\n' "${BATS_TEST_TMPDIR}/work/api" >"${XDG_CONFIG_HOME}/fzf-revamped/projects"
-  answers ""
+  local xdg_config_home="${BATS_TEST_TMPDIR}/config"
+  XDG_CONFIG_HOME="${xdg_config_home}" mkdir -p "${xdg_config_home}/fzf-revamped" "${BATS_TEST_TMPDIR}/work/api"
+  printf '%s\n' "${BATS_TEST_TMPDIR}/work/api" >"${xdg_config_home}/fzf-revamped/projects"
+  XDG_CONFIG_HOME="${xdg_config_home}" answers ""
 
   # Act
-  tool projects
+  XDG_CONFIG_HOME="${xdg_config_home}" tool projects
 
   # Assert
-  run offered
+  XDG_CONFIG_HOME="${xdg_config_home}" run offered
   [[ "${output}" == "api  ${BATS_TEST_TMPDIR}/work/api" ]]
 }
 
 @test "projects - without the file nothing opens, and a message names the file it looked for" {
   # Arrange
-  export XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config #1"
-  answers ""
+  local xdg_config_home="${BATS_TEST_TMPDIR}/config #1"
+  XDG_CONFIG_HOME="${xdg_config_home}" answers ""
 
   # Act
-  tool projects
+  XDG_CONFIG_HOME="${xdg_config_home}" tool projects
 
   # Assert
   [[ "${status}" -eq 0 ]]
   [[ ! -e "${BATS_TEST_TMPDIR}/fzf.args" ]]
-  wait_for said "fzf-revamped: no project listed in ${BATS_TEST_TMPDIR}/config #1/fzf-revamped/projects"
-  run tmux list-sessions -F '#{session_name}'
+  XDG_CONFIG_HOME="${xdg_config_home}" wait_for said "fzf-revamped: no project listed in ${BATS_TEST_TMPDIR}/config #1/fzf-revamped/projects"
+  XDG_CONFIG_HOME="${xdg_config_home}" run tmux list-sessions -F '#{session_name}'
   [[ "${output}" == $'other\ntest' ]]
 }
 

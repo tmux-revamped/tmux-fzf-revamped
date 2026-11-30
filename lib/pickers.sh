@@ -3,7 +3,7 @@
 [ -n "${FZF_REVAMPED_PICKERS_LOADED:-}" ] && return 0
 FZF_REVAMPED_PICKERS_LOADED=1
 
-# shellcheck source=SCRIPTDIR/fzf.sh
+# shellcheck source=SCRIPTDIR/../lib/fzf.sh
 . "${REVAMPED_LIB:?}/fzf.sh"
 
 fzf_revamped_buffers_act() {
@@ -21,7 +21,7 @@ fzf_revamped_buffers() {
   [ "${1:-paste}" != delete ] || fzf_revamped_buffers_mode=delete
   fzf_revamped_buffers_items=$(tmux list-buffers -F '#{buffer_name}	#{buffer_name}  #{buffer_sample}' 2>/dev/null) || fzf_revamped_buffers_items=""
   if [ -z "${fzf_revamped_buffers_items}" ]; then
-    fzf_revamped_nothing "no paste buffer yet"
+    fzf_revamped_nothing "no paste buffer yet" || return
     return 0
   fi
   fzf_revamped_buffers_pick=$(fzf_revamped_pick_one "${fzf_revamped_buffers_items}")
@@ -48,12 +48,10 @@ fzf_revamped_projects_expand() {
   fzf_revamped_projects_expand_ifs="${IFS}"
   IFS='
 '
-  # shellcheck disable=SC2086
-  set -- $1
-  IFS="${fzf_revamped_projects_expand_ifs}"
-  for fzf_revamped_projects_expand_dir in "$@"; do
+  for fzf_revamped_projects_expand_dir in $1; do
     [ ! -d "${fzf_revamped_projects_expand_dir}" ] || printf '%s\n' "${fzf_revamped_projects_expand_dir%/}"
   done
+  IFS="${fzf_revamped_projects_expand_ifs}"
 }
 
 fzf_revamped_projects_dirs() {

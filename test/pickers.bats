@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -59,27 +58,29 @@ option() {
 
 @test "pickers - arrange does nothing when tmux names no pane" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1 REVAMPED_TEST_TMUX_LOG="${BATS_TEST_TMPDIR}/tmux.log"
+  local tmux_fail=1
+  local tmux_log="${BATS_TEST_TMPDIR}/tmux.log"
 
   # Act
-  lib_run arrange 'fzf_revamped_arrange join; printf "%s\n" done'
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" lib_run arrange 'fzf_revamped_arrange join; printf "%s\n" done'
 
   # Assert
   [[ "${output}" == "done" ]]
-  run grep -c -e join-pane -e list-panes "${REVAMPED_TEST_TMUX_LOG}"
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" run grep -c -e join-pane -e list-panes "${tmux_log}"
   [[ "${output}" == "0" ]]
 }
 
 @test "pickers - a buffer is not pasted when tmux names no pane" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1 REVAMPED_TEST_TMUX_LOG="${BATS_TEST_TMPDIR}/tmux.log"
+  local tmux_fail=1
+  local tmux_log="${BATS_TEST_TMPDIR}/tmux.log"
 
   # Act
-  lib_run pickers 'fzf_revamped_buffers_act paste note; printf "%s\n" done'
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" lib_run pickers 'fzf_revamped_buffers_act paste note; printf "%s\n" done'
 
   # Assert
   [[ "${output}" == "done" ]]
-  run grep -c paste-buffer "${REVAMPED_TEST_TMUX_LOG}"
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" run grep -c paste-buffer "${tmux_log}"
   [[ "${output}" == "0" ]]
 }
 

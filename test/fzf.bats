@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -22,13 +21,13 @@ plan_at() {
 
 refuse() {
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nfor a in "$@"; do [ "$a" != ";" ] || exit 1; [ "$a" != BAD ] || { printf "unknown key: BAD\\n" >&2; exit 1; }; done\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nfor a in \"\$@\"; do [ \"\$a\" != \";\" ] || exit 1; [ \"\$a\" != BAD ] || { printf \"unknown key: BAD\\\\n\" >&2; exit 1; }; done\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 }
 
 @test "fzf - the id is the text before the tab, or the whole line" {
   # Arrange
-  local script='printf "[%s]" "$(fzf_revamped_id_of "$(printf "work:1\twork:1  vim")")" "$(fzf_revamped_id_of plain)"'
+  local script="printf \"[%s]\" \"\$(fzf_revamped_id_of \"\$(printf \"work:1\\twork:1  vim\")\")\" \"\$(fzf_revamped_id_of plain)\""
 
   # Act
   lib_run fzf "${script}"
@@ -39,7 +38,7 @@ refuse() {
 
 @test "fzf - a mode is session, window or pane, and anything else is session" {
   # Arrange
-  local script='for m in session window pane tree ""; do printf "%s " "$(fzf_revamped_valid_mode "$m")"; done'
+  local script="for m in session window pane tree \"\"; do printf \"%s \" \"\$(fzf_revamped_valid_mode \"\$m\")\"; done"
 
   # Act
   lib_run fzf "${script}"
@@ -50,7 +49,7 @@ refuse() {
 
 @test "fzf - version_ge compares major and minor numbers" {
   # Arrange
-  local script='for p in "3.2 3.2" "3.10 3.4" "4.0 3.9" "3.1 3.2" "x 3.2"; do set -- ${p}; if fzf_revamped_version_ge "$1" "$2"; then printf y; else printf n; fi; done'
+  local script="for p in \"3.2 3.2\" \"3.10 3.4\" \"4.0 3.9\" \"3.1 3.2\" \"x 3.2\"; do set -- \${p}; if fzf_revamped_version_ge \"\$1\" \"\$2\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run fzf "${script}"
@@ -72,7 +71,7 @@ refuse() {
 
 @test "fzf - a signal is normalised, and anything unknown is TERM" {
   # Arrange
-  local script='for s in kill sigint Hup usr2 bogus ""; do printf "%s " "$(fzf_revamped_valid_signal "$s")"; done'
+  local script="for s in kill sigint Hup usr2 bogus \"\"; do printf \"%s \" \"\$(fzf_revamped_valid_signal \"\$s\")\"; done"
 
   # Act
   lib_run fzf "${script}"
@@ -94,7 +93,7 @@ refuse() {
 
 @test "fzf - the pid is the first field of a process line" {
   # Arrange
-  local script='printf "[%s]" "$(fzf_revamped_pid_of "  4321 vim")" "$(fzf_revamped_pid_of "")"'
+  local script="printf \"[%s]\" \"\$(fzf_revamped_pid_of \"  4321 vim\")\" \"\$(fzf_revamped_pid_of \"\")\""
 
   # Act
   lib_run fzf "${script}"
@@ -105,7 +104,7 @@ refuse() {
 
 @test "fzf - a target is classified by its shape" {
   # Arrange
-  local script='for t in work work:2 work:2.1; do printf "%s " "$(fzf_revamped_target_kind "$t")"; done'
+  local script="for t in work work:2 work:2.1; do printf \"%s \" \"\$(fzf_revamped_target_kind \"\$t\")\"; done"
 
   # Act
   lib_run fzf "${script}"
@@ -116,7 +115,7 @@ refuse() {
 
 @test "fzf - a session name is the folder's base with dots, colons and spaces replaced" {
   # Arrange
-  local script='for p in "/home/user/my.project/" "a b:c" "/"; do printf "[%s]" "$(fzf_revamped_session_name "$p")"; done'
+  local script="for p in \"/home/user/my.project/\" \"a b:c\" \"/\"; do printf \"[%s]\" \"\$(fzf_revamped_session_name \"\$p\")\"; done"
 
   # Act
   lib_run fzf "${script}"
@@ -152,7 +151,7 @@ refuse() {
   option popup_border none
 
   # Act
-  lib_run fzf 'export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines; printf "\n"; rm -f "${REVAMPED_TEST_TMUX_DIR}"/*border*; export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines'
+  lib_run fzf "export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines; printf \"\\n\"; rm -f \"\${REVAMPED_TEST_TMUX_DIR}\"/*border*; export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines"
 
   # Assert
   [[ "${lines[0]}" == "bind-key M-f display-popup -E -w 60% -h 50% '"*"' palette" ]]
@@ -226,7 +225,7 @@ refuse() {
   export PROBE_LIB="/tmp/it's #1/lib"
 
   # Act
-  lib_run fzf 'REVAMPED_LIB="${PROBE_LIB}"; export REVAMPED_TEST_TMUX_VERSION=3.4; fzf_revamped_plan; fzf_revamped_lines'
+  lib_run fzf "REVAMPED_LIB=\"\${PROBE_LIB}\"; export REVAMPED_TEST_TMUX_VERSION=3.4; fzf_revamped_plan; fzf_revamped_lines"
 
   # Assert
   [[ "${lines[0]}" == "bind-key M-f display-popup -E -b rounded -w 60% -h 50% '/tmp/it'\\''s '\"\$(printf '%b' '\\0043')\"'1/bin/fzf-revamped' palette" ]]
@@ -239,7 +238,7 @@ refuse() {
   export PROBE_TEXT="a#b it's #1  two"
 
   # Act
-  lib_run fzf 'quoted=$(fzf_revamped_quote "${PROBE_TEXT}"); eval "printf \"%s\\n\" ${quoted}"'
+  lib_run fzf "quoted=\$(fzf_revamped_quote \"\${PROBE_TEXT}\"); eval \"printf \\\"%s\\\\n\\\" \${quoted}\""
 
   # Assert
   [[ "${output}" == "a#b it's #1  two" ]]
@@ -249,7 +248,9 @@ refuse() {
   # Arrange
   option session_key s
   option last_key L
-  export FZF_REVAMPED_MRU=on FZF_REVAMPED_PREVIEW=on FZF_REVAMPED_POPUP_WIDTH=70%
+  export FZF_REVAMPED_MRU=on
+  export FZF_REVAMPED_PREVIEW=on
+  export FZF_REVAMPED_POPUP_WIDTH=70%
 
   # Act
   lib_run fzf 'export REVAMPED_TEST_TMUX_VERSION=3.4; fzf_revamped_plan; fzf_revamped_lines; export REVAMPED_TEST_TMUX_VERSION=3.1; fzf_revamped_plan; fzf_revamped_lines'
@@ -275,11 +276,11 @@ refuse() {
 @test "fzf - a palette key the person bound is left alone and reported" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-keys ]; then printf "%%s\\n" "bind-key -T prefix M-f display-message mine"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-keys ]; then printf \"%%s\\\\n\" \"bind-key -T prefix M-f display-message mine\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 
   # Act
-  lib_run fzf 'fzf_revamped_plan; printf "[%s][%s]" "$(fzf_revamped_lines)" "${FZF_REVAMPED_TAKEN}"'
+  lib_run fzf "fzf_revamped_plan; printf \"[%s][%s]\" \"\$(fzf_revamped_lines)\" \"\${FZF_REVAMPED_TAKEN}\""
 
   # Assert
   [[ "${output}" == "[][M-f]" ]]
@@ -288,13 +289,13 @@ refuse() {
 @test "fzf - apply sends every binding to tmux in one call" {
   # Arrange
   option session_key s
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run fzf fzf_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run fzf fzf_revamped_apply
 
   # Assert
-  run grep -c '^bind-key|s|display-popup|.*|;|bind-key|M-f|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key|s|display-popup|.*|;|bind-key|M-f|' "${tmux_argv}"
   [[ "${output}" == "1" ]]
 }
 
@@ -303,21 +304,21 @@ refuse() {
   refuse
   option session_key BAD
   option window_key w
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run fzf fzf_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run fzf fzf_revamped_apply
 
   # Assert
   [[ "${status}" -eq 1 ]]
   [[ "${output}" == *"unknown key: BAD"* ]]
-  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key' "${tmux_argv}"
   [[ "${output}" == "2" ]]
 }
 
 @test "fzf - json lists every command as its arguments" {
   # Arrange
-  local script='FZF_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\nnext\n")"; fzf_revamped_json'
+  local script="FZF_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\nnext\\n\")\"; fzf_revamped_json"
 
   # Act
   lib_run fzf "${script}"
@@ -328,7 +329,7 @@ refuse() {
 
 @test "fzf - a setting name comes from its long option" {
   # Arrange
-  local script='for o in --mru --session-key --colour; do printf "[%s]" "$(fzf_revamped_setting_name "$o")"; done'
+  local script="for o in --mru --session-key --colour; do printf \"[%s]\" \"\$(fzf_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run fzf "${script}"
