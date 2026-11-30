@@ -371,12 +371,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
-          GREEN: >-
-            ${{ !contains(needs.*.result, 'failure')
-            && !contains(needs.*.result, 'cancelled') }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           set -euo pipefail
-          if [ "${GREEN}" = true ]; then
+          green=true
+          for result in ${RESULTS}; do
+            [ "${result}" = success ] || green=false
+          done
+          if [ "${green}" = true ]; then
             gh workflow run release.yml --repo "${REPO}" --ref main \
               -f sha="${SHA}"
           else
