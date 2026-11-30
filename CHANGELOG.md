@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.0...v2.3.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([d290980](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/d290980b119e0215b4f6d50d440dca008cd3ce13))
+
 # [2.3.0](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.2.0...v2.3.0) (2026-11-19)
 
 
