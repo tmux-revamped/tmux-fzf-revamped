@@ -31,7 +31,8 @@ fzf_revamped_arrange_filter() {
 }
 
 fzf_revamped_arrange_panes() {
-  tmux list-panes -a -F '#{pane_id}	#{window_id}	#{window_panes}	#{session_name}:#{window_index}.#{pane_index}  #{pane_current_command}' 2>/dev/null | fzf_revamped_arrange_filter "$@"
+  fzf_revamped_arrange_panes_rows=$(tmux list-panes -a -F '#{pane_id}	#{window_id}	#{window_panes}	#{session_name}:#{window_index}.#{pane_index}  #{pane_current_command}' 2>/dev/null) || fzf_revamped_arrange_panes_rows=""
+  printf '%s' "${fzf_revamped_arrange_panes_rows}" | fzf_revamped_arrange_filter "$@"
 }
 
 fzf_revamped_arrange_layouts() {

@@ -106,7 +106,8 @@ fzf_revamped_quote() {
 }
 
 fzf_revamped_carried_rows() {
-  env | FZF_REVAMPED_ROWS="${FZF_REVAMPED_PICK_NAMES}" awk '
+  fzf_revamped_carried_rows_env=$(env) || fzf_revamped_carried_rows_env=""
+  printf '%s\n' "${fzf_revamped_carried_rows_env}" | FZF_REVAMPED_ROWS="${FZF_REVAMPED_PICK_NAMES}" awk '
     BEGIN {
       count = split(ENVIRON["FZF_REVAMPED_ROWS"], names, " ")
       for (i = 1; i <= count; i++) { want["FZF_REVAMPED_" toupper(names[i])] = i }
@@ -144,7 +145,8 @@ fzf_revamped_tool() {
 }
 
 fzf_revamped_binding() {
-  tmux list-keys -T prefix 2>/dev/null | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
+  fzf_revamped_binding_keys=$(tmux list-keys -T prefix 2>/dev/null) || fzf_revamped_binding_keys=""
+  printf '%s' "${fzf_revamped_binding_keys}" | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
 }
 
 fzf_revamped_border() {
@@ -273,7 +275,9 @@ fzf_revamped_valid_mode() {
 }
 
 fzf_revamped_extract_urls() {
-  grep -oE '(https?|ftp|file)://[A-Za-z0-9._~:/?#@!$&'"'"'()*+,;=%-]+' | sed -E 's/[.,;:!?)]+$//' | awk '!seen[$0]++'
+  fzf_revamped_extract_urls_found=$(grep -oE '(https?|ftp|file)://[A-Za-z0-9._~:/?#@!$&'"'"'()*+,;=%-]+')
+  fzf_revamped_extract_urls_clean=$(printf '%s' "${fzf_revamped_extract_urls_found}" | sed -E 's/[.,;:!?)]+$//') || fzf_revamped_extract_urls_clean=""
+  printf '%s' "${fzf_revamped_extract_urls_clean}" | awk '!seen[$0]++'
 }
 
 fzf_revamped_valid_signal() {
@@ -325,13 +329,17 @@ fzf_revamped_open_session() {
 }
 
 fzf_revamped_mru_sort() {
-  sort -t "${FZF_REVAMPED_TAB}" -k1,1 -rn | cut -f2-
+  fzf_revamped_mru_sort_rows=$(sort -t "${FZF_REVAMPED_TAB}" -k1,1 -rn) || fzf_revamped_mru_sort_rows=""
+  printf '%s' "${fzf_revamped_mru_sort_rows}" | cut -f2-
 }
 
 fzf_revamped_targets() {
   case "$1" in
   session) tmux list-sessions -F '#{session_name}	#{session_name}  (#{session_windows} windows)#{?session_attached, *,}' 2>/dev/null ;;
-  session-mru) tmux list-sessions -F '#{session_last_attached}	#{session_name}	#{session_name}  (#{session_windows} windows)#{?session_attached, *,}' 2>/dev/null | fzf_revamped_mru_sort ;;
+  session-mru)
+    fzf_revamped_targets_sessions=$(tmux list-sessions -F '#{session_last_attached}	#{session_name}	#{session_name}  (#{session_windows} windows)#{?session_attached, *,}' 2>/dev/null) || fzf_revamped_targets_sessions=""
+    printf '%s' "${fzf_revamped_targets_sessions}" | fzf_revamped_mru_sort
+    ;;
   window) tmux list-windows -a -F '#{session_name}:#{window_index}	#{session_name}:#{window_index}  #{window_name}#{?window_active, *,}' 2>/dev/null ;;
   *) tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index}	#{session_name}:#{window_index}.#{pane_index}  #{pane_current_command}' 2>/dev/null ;;
   esac

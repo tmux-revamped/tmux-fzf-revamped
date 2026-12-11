@@ -78,7 +78,9 @@ fzf_revamped_projects_rows() {
 fzf_revamped_projects_items() {
   [ -r "$1" ] || return 0
   fzf_revamped_projects_items_running=$(tmux list-sessions -F '#{session_name}' 2>/dev/null) || fzf_revamped_projects_items_running=""
-  fzf_revamped_projects_dirs <"$1" | fzf_revamped_session_names | fzf_revamped_projects_rows "${fzf_revamped_projects_items_running}"
+  fzf_revamped_projects_items_dirs=$(fzf_revamped_projects_dirs <"$1") || fzf_revamped_projects_items_dirs=""
+  fzf_revamped_projects_items_names=$(printf '%s' "${fzf_revamped_projects_items_dirs}" | fzf_revamped_session_names) || fzf_revamped_projects_items_names=""
+  printf '%s' "${fzf_revamped_projects_items_names}" | fzf_revamped_projects_rows "${fzf_revamped_projects_items_running}"
 }
 
 fzf_revamped_projects() {
