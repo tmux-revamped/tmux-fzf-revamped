@@ -349,3 +349,18 @@ refuse() {
   # Assert
   [[ "${output}" == "open" ]]
 }
+
+@test "fzf - an empty plan argument reaches tmux as one empty argument, in one call and one by one" {
+  # Arrange
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+
+  # Act
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run fzf 'fzf_revamped_emit set-option -g @a ""; fzf_revamped_emit set-option -g @b 1; fzf_revamped_send; fzf_revamped_apply_each'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run cat "${tmux_argv}"
+  [[ "${output}" == "set-option|-g|@a||;|set-option|-g|@b|1
+set-option|-g|@a|
+set-option|-g|@b|1" ]]
+}

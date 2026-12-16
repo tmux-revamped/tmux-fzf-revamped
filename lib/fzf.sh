@@ -75,7 +75,7 @@ fzf_revamped_at_least() {
 fzf_revamped_emit() {
   for fzf_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${fzf_revamped_emit_arg}"
-    FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${FZF_REVAMPED_EMPTY}}
 "
   done
   FZF_REVAMPED_PLAN="${FZF_REVAMPED_PLAN}
@@ -92,6 +92,7 @@ fzf_revamped_send() {
     fi
     [ -z "${fzf_revamped_send_sep}" ] || set -- "$@" "${fzf_revamped_send_sep}"
     fzf_revamped_send_sep=""
+    [ "${fzf_revamped_send_line}" != "${FZF_REVAMPED_EMPTY}" ] || fzf_revamped_send_line=""
     revamped_tmux_unword "${fzf_revamped_send_line}" || return
     set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
@@ -246,6 +247,7 @@ fzf_revamped_apply_each() {
   set --
   while IFS= read -r fzf_revamped_apply_each_line; do
     if [ -n "${fzf_revamped_apply_each_line}" ]; then
+      [ "${fzf_revamped_apply_each_line}" != "${FZF_REVAMPED_EMPTY}" ] || fzf_revamped_apply_each_line=""
       revamped_tmux_unword "${fzf_revamped_apply_each_line}" || return
       set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
