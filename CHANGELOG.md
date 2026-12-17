@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.1...v2.3.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* keep an empty plan argument as one argument ([3ea605c](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/3ea605cfb7c6254c667c71f241d1e99f4079bd1e))
+
 ## [2.3.1](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.0...v2.3.1) (2026-11-30)
 
 
