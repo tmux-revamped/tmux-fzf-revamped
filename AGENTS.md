@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-fzf-revamped. What it is and 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`fzf-revamped.tmux`](fzf-revamped.tmux) | The entry point TPM runs: it runs `bin/fzf-revamped apply` |
 | [`bin/fzf-revamped`](bin/fzf-revamped) | The command: `apply`, `list`, every picker, `preview`, `doctor`, `version`, `help` and the menu. `apply` and the pickers run without loading the interface modules |
 | [`lib/fzf.sh`](lib/fzf.sh) | Reading the settings, the binding plan, the target lists and every picker |

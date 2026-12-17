@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-fzf-revamped</h1>
 
-# tmux-fzf-revamped
+<div align="center">
 
 <strong>Switch to, kill, rename or create tmux sessions, windows and panes from fzf pickers in a popup.</strong>
 
@@ -40,7 +40,7 @@ Press `prefix M-f` for a palette of common tmux commands. Every other picker, fr
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later for popups | before 3.2 each picker opens in a window; the border needs 3.4 |
 | fzf | any | every picker; `doctor` reports it missing |
 | opener | optional | `open` on macOS or `xdg-open` on Linux, for the URL picker |
@@ -84,7 +84,7 @@ set -g @fzf_revamped_last_key 'L'
 `M-f` is this plugin's slot in the family key allocation. When you already bound `prefix M-f` yourself, the plugin leaves it alone and `doctor` says so. A key set to `off` binds nothing. When one key name is invalid, the others are still bound and `apply` exits 1 with tmux's error.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `fzf-revamped apply` | Binds the keys now; the entry point runs it when tmux loads the plugin |
 | `fzf-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `fzf-revamped` with a picker name | Runs that picker, as its key does; see Pickers |
@@ -94,7 +94,7 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@fzf_revamped_popup_width` | `60%` | Popup width |
 | `@fzf_revamped_popup_height` | `50%` | Popup height |
 | `@fzf_revamped_popup_border` | `rounded` | Popup border on tmux 3.4 and later: `rounded`, `single`, `double`, `heavy`, `simple`, `padded` or `none` |
@@ -109,7 +109,7 @@ Every option is also a command option with dashes, such as `--session-key S`, an
 ## Pickers
 
 | Key option | Command | What it does |
-|:-----------|:--------|:-------------|
+| :----------- | :-------- | :------------- |
 | `@fzf_revamped_palette_key`, `M-f` | `palette` | Runs a tmux command from a short list |
 | `@fzf_revamped_session_key` | `session switch` | Switches to the session picked |
 | `@fzf_revamped_window_key` | `window switch` | Switches to the window picked, in its session |
@@ -227,19 +227,19 @@ The projects file holds one folder per line. A line with a `*` lists every folde
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh`, every picker on a real tmux server included |
@@ -266,7 +266,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-fzf-revamped</h1>
 
-# tmux-fzf-revamped
+<div align="center">
 
 <strong>在彈出視窗的 fzf 選擇器中切換、關閉、重新命名或建立 tmux 工作階段、視窗和窗格。</strong>
 
@@ -40,7 +40,7 @@ bind-key L run-shell '/home/user/.tmux/plugins/tmux-fzf-revamped/bin/fzf-revampe
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 彈出視窗需要 3.2 或以上 | 3.2 之前每個選擇器在視窗中開啟；邊框需要 3.4 |
 | fzf | 任何版本 | 所有選擇器；缺少時 `doctor` 會報告 |
 | 開啟工具 | 可選 | 用於 URL 選擇器：macOS 上的 `open`，Linux 上的 `xdg-open` |
@@ -84,7 +84,7 @@ set -g @fzf_revamped_last_key 'L'
 `M-f` 是本插件在系列按鍵分配中的位置。如果你已自行綁定 `prefix M-f`，插件會保留它，並由 `doctor` 說明。設為 `off` 的按鍵不會綁定。即使一個按鍵名稱無效，其他按鍵仍會綁定，`apply` 會連同 tmux 的錯誤以 1 結束。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `fzf-revamped apply` | 立即綁定按鍵；插件載入時入口點會執行它 |
 | `fzf-revamped list` | 列出 apply 會做的每個綁定；`--json` 輸出一個物件 |
 | 加上選擇器名稱的 `fzf-revamped` | 加上選擇器名稱時，像按鍵一樣執行該選擇器；見選擇器一節 |
@@ -94,7 +94,7 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped` | 在終端機上顯示選單 |
 
 | tmux 選項 | 預設值 | 含義 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@fzf_revamped_popup_width` | `60%` | 彈出視窗寬度 |
 | `@fzf_revamped_popup_height` | `50%` | 彈出視窗高度 |
 | `@fzf_revamped_popup_border` | `rounded` | tmux 3.4 或以後的彈出視窗邊框：`rounded`、`single`、`double`、`heavy`、`simple`、`padded` 或 `none` |
@@ -109,7 +109,7 @@ set -g @fzf_revamped_last_key 'L'
 ## 選擇器
 
 | 按鍵選項 | 命令 | 作用 |
-|:-----------|:--------|:-------------|
+| :----------- | :-------- | :------------- |
 | `@fzf_revamped_palette_key`，`M-f` | `palette` | 由簡短列表執行 tmux 命令 |
 | `@fzf_revamped_session_key` | `session switch` | 切換到選取的工作階段 |
 | `@fzf_revamped_window_key` | `window switch` | 切換到選取的視窗及其工作階段 |
@@ -227,19 +227,19 @@ set -g @fzf_revamped_last_key 'L'
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -266,7 +266,7 @@ set -g @fzf_revamped_last_key 'L'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

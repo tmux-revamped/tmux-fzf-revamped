@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-fzf-revamped</h1>
 
-# tmux-fzf-revamped
+<div align="center">
 
 <strong>ポップアップの fzf ピッカーから、tmux のセッション、ウィンドウ、ペインに切り替え、終了、名前変更、作成を行います。</strong>
 
@@ -40,7 +40,7 @@ bind-key L run-shell '/home/user/.tmux/plugins/tmux-fzf-revamped/bin/fzf-revampe
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | ポップアップには 3.2 以降 | 3.2 より前はピッカーがウィンドウで開きます。枠線には 3.4 が必要です |
 | fzf | 任意のバージョン | すべてのピッカー。ないときは `doctor` が報告します |
 | オープナー | 任意 | URL ピッカー用。macOS では `open`、Linux では `xdg-open` |
@@ -84,7 +84,7 @@ set -g @fzf_revamped_last_key 'L'
 `M-f` はファミリーのキー割り当てでこのプラグインの枠です。`prefix M-f` を自分で割り当てているときは、プラグインはそのままにし、`doctor` がそれを報告します。`off` にしたキーは割り当てません。キー名が 1 つ無効でも、ほかのキーは割り当てられ、`apply` は tmux のエラーとともに 1 で終わります。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `fzf-revamped apply` | キーを今すぐ割り当てます。プラグインの読み込み時にエントリーポイントが実行します |
 | `fzf-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | ピッカー名付きの `fzf-revamped` | ピッカー名を付けると、キーと同じようにそのピッカーを実行します。ピッカーの節を参照 |
@@ -94,7 +94,7 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@fzf_revamped_popup_width` | `60%` | ポップアップの幅 |
 | `@fzf_revamped_popup_height` | `50%` | ポップアップの高さ |
 | `@fzf_revamped_popup_border` | `rounded` | tmux 3.4 以降のポップアップの枠線。`rounded`、`single`、`double`、`heavy`、`simple`、`padded`、`none` |
@@ -109,7 +109,7 @@ set -g @fzf_revamped_last_key 'L'
 ## ピッカー
 
 | キーのオプション | コマンド | 動作 |
-|:-----------|:--------|:-------------|
+| :----------- | :-------- | :------------- |
 | `@fzf_revamped_palette_key`、`M-f` | `palette` | 短い一覧から tmux コマンドを実行します |
 | `@fzf_revamped_session_key` | `session switch` | 選んだセッションに切り替えます |
 | `@fzf_revamped_window_key` | `window switch` | 選んだウィンドウに、そのセッションごと切り替えます |
@@ -227,19 +227,19 @@ set -g @fzf_revamped_last_key 'L'
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -266,7 +266,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |
