@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.3](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.2...v2.3.3) (2026-12-18)
+
+### Bug Fixes
+
+* offer no file after a fish option's value ([10b26f7](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/10b26f780a473478695ada973a462579d5fe1daa))
+
 ## [2.3.2](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.1...v2.3.2) (2026-12-17)
 
 ### Bug Fixes
