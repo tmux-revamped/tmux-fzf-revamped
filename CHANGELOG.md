@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.4](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.3...v2.3.4) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([f9cb0ec](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/f9cb0ec8da462a94888f96347f4214315c37883d))
+
 ## [2.3.3](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.2...v2.3.3) (2026-12-18)
 
 ### Bug Fixes
