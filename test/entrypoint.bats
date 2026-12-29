@@ -59,7 +59,7 @@ bats_require_minimum_version 1.5.0
   # Assert
   wait_for client_on '#{session_name}' other
   run cat "${BATS_TEST_TMPDIR}/fzf.args"
-  [[ "${output}" == "--no-sort --reverse --height=100% --delimiter "$'\t'" --with-nth 2" ]]
+  [[ "${output}" == "--no-sort --reverse --height=100% --no-preview --delimiter "$'\t'" --with-nth 2" ]]
   run cut -f1 "${BATS_TEST_TMPDIR}/fzf.input"
   [[ "${output}" == $'other\ntest' ]]
 }

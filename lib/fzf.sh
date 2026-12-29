@@ -267,7 +267,7 @@ PLAN
 }
 
 fzf_revamped_fzf() {
-  fzf --no-sort --reverse --height=100% --delimiter "${FZF_REVAMPED_TAB}" "$@"
+  fzf --no-sort --reverse --height=100% --no-preview --delimiter "${FZF_REVAMPED_TAB}" "$@"
 }
 
 fzf_revamped_id_of() {
