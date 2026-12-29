@@ -146,16 +146,26 @@ refuse() {
   [[ "${output}" == "bind-key M-f display-popup -E -b rounded -w 60% -h 50% '"*"/bin/fzf-revamped' palette" ]]
 }
 
-@test "fzf - the border is dropped before 3.4 and when set to none" {
+@test "fzf - the border is dropped before 3.4" {
+  # Arrange
+  local version=3.3
+
+  # Act
+  plan_at "${version}"
+
+  # Assert
+  [[ "${output}" == "bind-key M-f display-popup -E -w 60% -h 50% '"*"/bin/fzf-revamped' palette" ]]
+}
+
+@test "fzf - a border set to none is dropped on 3.4" {
   # Arrange
   option popup_border none
 
   # Act
-  lib_run fzf "export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines; printf \"\\n\"; rm -f \"\${REVAMPED_TEST_TMUX_DIR}\"/*border*; export REVAMPED_TEST_TMUX_VERSION=3.3; fzf_revamped_plan; fzf_revamped_lines"
+  plan_at 3.4
 
   # Assert
-  [[ "${lines[0]}" == "bind-key M-f display-popup -E -w 60% -h 50% '"*"' palette" ]]
-  [[ "${lines[1]}" == "bind-key M-f display-popup -E -w 60% -h 50% '"*"' palette" ]]
+  [[ "${output}" == "bind-key M-f display-popup -E -w 60% -h 50% '"*"/bin/fzf-revamped' palette" ]]
 }
 
 @test "fzf - tmux before 3.2 opens each picker in a window" {

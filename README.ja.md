@@ -88,6 +88,9 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped apply` | キーを今すぐ割り当てます。プラグインの読み込み時にエントリーポイントが実行します |
 | `fzf-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | ピッカー名付きの `fzf-revamped` | ピッカー名を付けると、キーと同じようにそのピッカーを実行します。ピッカーの節を参照 |
+| `fzf-revamped pane zoom` | 選んだペインに切り替えてズームします。ズーム中のウィンドウはそのままです |
+| `fzf-revamped window link` | 選んだウィンドウをこのセッションにリンクします。すでにある場合は何もしません |
+| `fzf-revamped sidebar` | ツリーのサイドバーを `toggle`（既定）、`open`、`close` します。サイドバーを参照 |
 | `fzf-revamped doctor` | 依存関係ごとに 1 行。ほかの誰かが使っている既定キーも含みます |
 | `fzf-revamped version` | バージョンと tmux のバージョン |
 | `fzf-revamped help` | ヘルプ。`man fzf-revamped` にも同じコマンドと設定があります |
@@ -101,8 +104,9 @@ set -g @fzf_revamped_last_key 'L'
 | `@fzf_revamped_preview` | `off` | `on` か `1` で、切り替えピッカーにカーソル下のペインを表示します |
 | `@fzf_revamped_mru` | `off` | `on` でセッションを最後に接続した順に並べます |
 | `@fzf_revamped_projects` | `~/.config/fzf-revamped/projects` | プロジェクトの選択画面が読むファイル。1 行に 1 つのフォルダを書きます。`XDG_CONFIG_HOME` があればその下を使います |
+| `@fzf_revamped_sidebar_widths` | `30 40 60` | サイドバーの幅（桁数）。開くときは最初の値を使います |
 
-どのオプションも、ダッシュ区切りのコマンドオプション（例 `--session-key S`）と環境変数（例 `FZF_REVAMPED_SESSION_KEY`）で指定できます。優先順位はコマンドライン、環境変数、tmux オプションの順です。tmux オプションで指定した `preview`、`mru`、`projects` は選択画面を開くたびに読まれ、`fzf-revamped apply` にコマンドラインまたは環境変数で渡したものは割り当てたキーに引き継がれます。空の tmux オプションは既定値を意味します。`doctor` は、プラグインが認識できない値を持つ設定の名前を表示します。
+どのオプションも、ダッシュ区切りのコマンドオプション（例 `--session-key S`）と環境変数（例 `FZF_REVAMPED_SESSION_KEY`）で指定できます。優先順位はコマンドライン、環境変数、tmux オプションの順です。tmux オプションで指定した `preview`、`mru`、`projects`、`sidebar_widths` は選択画面を開くたびに読まれ、`fzf-revamped apply` にコマンドラインまたは環境変数で渡したものは割り当てたキーに引き継がれます。空の tmux オプションは既定値を意味します。`doctor` は、プラグインが認識できない値を持つ設定の名前を表示します。
 
 <a id="ピッカー"></a>
 
@@ -129,10 +133,30 @@ set -g @fzf_revamped_last_key 'L'
 | `@fzf_revamped_arrange_key` | `arrange` | `join`、`break`、`swap`、`layout`、`resize` のどれかを尋ねてから、ペインをこのウィンドウに取り込む、ペインを独立したウィンドウに移す、このペインと入れ替える、このウィンドウのレイアウトを変える、このペインの端を 5、10、20 セル動かす、のいずれかを行います。`arrange join` などと指定すると最初の一覧を省きます |
 | `@fzf_revamped_buffer_key` | `buffers paste` | 選んだ tmux バッファをこのペインに貼り付けます。`buffers delete` は削除します |
 | `@fzf_revamped_projects_key` | `projects` | プロジェクトファイルにあるフォルダでセッションを開きます。すでに動いているものは `*` 付きで表示され、そこに切り替えます |
+| `@fzf_revamped_zoom_key` | `pane zoom` | 選んだペインに切り替えてズームします |
+| `@fzf_revamped_link_key` | `window link` | 選んだウィンドウをこのセッションにリンクします。すでにある場合はメッセージを表示します |
+| `@fzf_revamped_sidebar_key`、`off` | `sidebar toggle` | ポップアップなしでサイドバーを開閉します |
 
 `window kill`、`pane kill`、`multi-kill window`、`multi-kill pane` にはキーがなく、コマンドラインから実行します。一覧の各行は対象を隠れた先頭列に持つので、`feature/login` という名前のウィンドウや空白を含むセッションも正しく選べます。
 
 プロジェクトファイルには 1 行に 1 つのフォルダを書きます。`*` を含む行は一致するすべてのフォルダを並べ、`~` はホームフォルダを表し、`#` で始まる行は読み飛ばします。セッション名はフォルダ名から付けます。
+
+ペイン一覧の各行には、セッション、ウィンドウの番号と名前、ペイン番号、コマンド、ペインのタイトル、フォルダーが表示され、ホームフォルダーは `~` と書かれます。
+
+<a id="sidebar"></a>
+
+## サイドバー
+
+`fzf-revamped sidebar` は、ウィンドウの左側に細いペインを置き、セッション、ウィンドウ、ペインのツリーを表示します。tmux のフックが再描画し、移動先のウィンドウへ一緒に移します。ポーリングはしません。ウィンドウがズーム中の間は元の場所に残ります。クライアントごとに一つです。サイドバーだけが残ったウィンドウは、そこから離れると閉じます。tmux 3.2 以降が必要です。
+
+| サイドバーのキー | 動作 |
+| :--- | :--- |
+| `j`、`k` または矢印 | 移動 |
+| `Enter` | その行に切り替え |
+| `/` | fzf でペインを絞り込み、選んだものに切り替え |
+| `h`、`l` | 折りたたみと展開 |
+| `w` | `@fzf_revamped_sidebar_widths` の幅を順に切り替え |
+| `q` | サイドバーを閉じる |
 
 <a id="画面"></a>
 
@@ -216,7 +240,16 @@ set -g @fzf_revamped_last_key 'L'
 <td width="50%" valign="top"><img src="screens/accent.png" alt="fzf-revamped: FZF_REVAMPED_ACCENT によるアクセント"><br><sub><code>FZF_REVAMPED_ACCENT</code> によるアクセント。<code>stills.tape</code>より</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><img src="screens/pane-rows.png" alt="fzf-revamped: タイトルとフォルダー付きのペイン一覧"><br><sub>タイトルとフォルダー付きのペイン一覧（<code>pane.tape</code>）</sub></td>
+<td width="50%" valign="top"><img src="screens/zoomed.png" alt="fzf-revamped: 選んだペインをズーム"><br><sub>選んだペインをズーム（<code>zoom-link.tape</code>）</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/linked.png" alt="fzf-revamped: このセッションにリンクしたウィンドウ"><br><sub>このセッションにリンクしたウィンドウ（<code>zoom-link.tape</code>）</sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar.png" alt="fzf-revamped: ツリーのサイドバー"><br><sub>ツリーのサイドバー（<code>sidebar.tape</code>）</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/sidebar-follow.png" alt="fzf-revamped: 別のウィンドウに移動した後のサイドバー"><br><sub>別のウィンドウに移動した後のサイドバー（<code>sidebar.tape</code>）</sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar-folded.png" alt="fzf-revamped: サイドバーで折りたたんだウィンドウ"><br><sub>サイドバーで折りたたんだウィンドウ（<code>sidebar.tape</code>）</sub></td>
 </tr>
 </table>
 

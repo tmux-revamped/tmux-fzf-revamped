@@ -94,3 +94,57 @@ option() {
   # Assert
   [[ "${output}" == "my_project|/home/user/my.project/,a_b_c|a b:c,/|/,api|/srv/api//," ]]
 }
+
+@test "pickers - the zoom and link keys open their pickers, and the sidebar key runs without a popup" {
+  # Arrange
+  option zoom_key O
+  option link_key I
+  option sidebar_key G
+  option palette_key off
+  export REVAMPED_TEST_TMUX_VERSION=3.4
+
+  # Act
+  lib_run fzf 'fzf_revamped_plan; fzf_revamped_lines'
+
+  # Assert
+  [[ "${#lines[@]}" -eq 3 ]]
+  [[ "${lines[0]}" == "bind-key O display-popup -E -b rounded -w 60% -h 50% "*"' pane zoom" ]]
+  [[ "${lines[1]}" == "bind-key I display-popup -E -b rounded -w 60% -h 50% "*"' window link" ]]
+  [[ "${lines[2]}" == "bind-key G run-shell '"*"/bin/fzf-revamped' sidebar toggle '#{client_name}'" ]]
+}
+
+@test "pane - the home folder is written as a tilde and a neighbour of it is not" {
+  # Arrange
+  local script='HOME=/home/user; printf "a\ts\t0\tw\t0\tsh\t%s\tt\n" /home/user /home/user/src /home/username | fzf_revamped_pane_format | sed "s/.*  //" | tr "\n" " "'
+
+  # Act
+  lib_run fzf "${script}"
+
+  # Assert
+  [[ "${output}" == "~ ~/src /home/username " ]]
+}
+
+@test "pane - a title holding a tab stays in the shown column" {
+  # Arrange
+  local script='HOME=/; printf "a\ts\t0\tw\t0\tsh\t/srv\tone\ttwo\n" | fzf_revamped_pane_format'
+
+  # Act
+  lib_run fzf "${script}"
+
+  # Assert
+  [[ "${output}" == $'a\ts:0 w  .0  sh  one two  /srv' ]]
+}
+
+@test "link - nothing is linked when tmux names no session" {
+  # Arrange
+  local tmux_fail=1
+  local tmux_log="${BATS_TEST_TMPDIR}/tmux.log"
+
+  # Act
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" lib_run fzf 'fzf_revamped_link other:0; printf "%s\n" done'
+
+  # Assert
+  [[ "${output}" == "done" ]]
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" REVAMPED_TEST_TMUX_LOG="${tmux_log}" run grep -c link-window "${tmux_log}"
+  [[ "${output}" == "0" ]]
+}

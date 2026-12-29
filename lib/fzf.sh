@@ -11,6 +11,8 @@ FZF_REVAMPED_FZF_LOADED=1
 . "${REVAMPED_LIB}/platform.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/navigate.sh
+. "${REVAMPED_LIB}/navigate.sh"
 
 fzf_revamped_format() {
   printf '%s\n' "${FZF_REVAMPED_SETTINGS}" | awk -F '\t' '{ printf "%s#{@fzf_revamped_%s}", (NR > 1 ? "\t" : ""), $1 }'
@@ -233,6 +235,9 @@ fzf_revamped_plan() {
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_arrange_key}" arrange
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_buffer_key}" "buffers paste"
   fzf_revamped_plan_picker "${FZF_REVAMPED_S_projects_key}" projects
+  fzf_revamped_plan_picker "${FZF_REVAMPED_S_zoom_key}" "pane zoom"
+  fzf_revamped_plan_picker "${FZF_REVAMPED_S_link_key}" "window link"
+  ! fzf_revamped_bound "${FZF_REVAMPED_S_sidebar_key}" || fzf_revamped_emit bind-key "${FZF_REVAMPED_S_sidebar_key}" run-shell "${FZF_REVAMPED_TOOL}${FZF_REVAMPED_CARRIED} sidebar toggle '#{client_name}'"
   ! fzf_revamped_bound "${FZF_REVAMPED_S_last_key}" || fzf_revamped_emit bind-key "${FZF_REVAMPED_S_last_key}" run-shell "${FZF_REVAMPED_TOOL} last"
   fzf_revamped_plan_broadcast
 }
@@ -343,34 +348,20 @@ fzf_revamped_targets() {
     printf '%s' "${fzf_revamped_targets_sessions}" | fzf_revamped_mru_sort
     ;;
   window) tmux list-windows -a -F '#{session_name}:#{window_index}	#{session_name}:#{window_index}  #{window_name}#{?window_active, *,}' 2>/dev/null ;;
-  *) tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index}	#{session_name}:#{window_index}.#{pane_index}  #{pane_current_command}' 2>/dev/null ;;
+  *) fzf_revamped_pane_targets ;;
   esac
 }
 
 fzf_revamped_items() {
+  if [ "$1" = pane ]; then
+    fzf_revamped_pane_rows || return
+    return 0
+  fi
   if [ "$1" = session ] && [ "${FZF_REVAMPED_S_mru}" = on ]; then
     fzf_revamped_targets session-mru || return
     return 0
   fi
   fzf_revamped_targets "$1"
-}
-
-fzf_revamped_goto() {
-  case "$1" in
-  session) tmux switch-client -t "$2" 2>/dev/null || : ;;
-  window) fzf_revamped_goto_window "$2" ;;
-  *) fzf_revamped_goto_pane "$2" ;;
-  esac
-}
-
-fzf_revamped_goto_window() {
-  tmux switch-client -t "${1%%:*}" 2>/dev/null || :
-  tmux select-window -t "$1" 2>/dev/null || :
-}
-
-fzf_revamped_goto_pane() {
-  fzf_revamped_goto_window "${1%.*}"
-  tmux select-pane -t "$1" 2>/dev/null || :
 }
 
 fzf_revamped_kill() {
@@ -410,11 +401,12 @@ fzf_revamped_switcher() {
   esac
   fzf_revamped_switcher_id=$(fzf_revamped_id_of "${fzf_revamped_switcher_pick}")
   [ -n "${fzf_revamped_switcher_id}" ] || return 0
-  if [ "${2:-switch}" = kill ]; then
-    fzf_revamped_kill "${fzf_revamped_switcher_mode}" "${fzf_revamped_switcher_id}"
-    return 0
-  fi
-  fzf_revamped_goto "${fzf_revamped_switcher_mode}" "${fzf_revamped_switcher_id}"
+  case "${2:-switch}:${fzf_revamped_switcher_mode}" in
+  kill:*) fzf_revamped_kill "${fzf_revamped_switcher_mode}" "${fzf_revamped_switcher_id}" ;;
+  zoom:pane) fzf_revamped_zoom "${fzf_revamped_switcher_id}" ;;
+  link:window) fzf_revamped_link "${fzf_revamped_switcher_id}" ;;
+  *) fzf_revamped_goto "${fzf_revamped_switcher_mode}" "${fzf_revamped_switcher_id}" ;;
+  esac
 }
 
 fzf_revamped_tree() {

@@ -1,4 +1,4 @@
-.TH FZF-REVAMPED 1 "2026-11-16" "fzf-revamped" "User Commands"
+.TH FZF-REVAMPED 1 "2026-12-28" "fzf-revamped" "User Commands"
 .SH NAME
 fzf-revamped \- switch, kill, rename or create sessions, windows and panes in fzf
 .SH SYNOPSIS
@@ -46,6 +46,14 @@ fzf-revamped \- switch, kill, rename or create sessions, windows and panes in fz
 .B fzf-revamped preview
 .I target
 .br
+.B fzf-revamped pane zoom
+.br
+.B fzf-revamped window link
+.br
+.B fzf-revamped sidebar
+.RB [ toggle | open | close ]
+.RI [ client ]
+.br
 .B fzf-revamped doctor
 .br
 .B fzf-revamped version
@@ -61,10 +69,10 @@ runs
 once when tmux loads the plugin, and every binding goes to tmux in one call;
 when one key is invalid, the others are still bound. Each key opens a popup,
 or a window before tmux 3.2, that runs one of the commands below. A
-.B preview
-or
-.B mru
-given as a tmux option is read when a picker runs; one given to
+.BR preview ,
+.BR mru ,
+.B projects
+or sidebar width list given as a tmux option is read when it is used; one given to
 .B apply
 on the command line or in the environment rides on the keys it binds.
 .PP
@@ -80,7 +88,41 @@ Bind the keys now.
 Print every binding apply would make, one per line.
 .TP
 .BR session | window | pane " [" switch | kill ]
-Switch the client to the one picked, or kill it.
+Switch the client to the one picked, or kill it. Each line of the pane list
+shows the session, the window index and name, the pane index, the command, the
+pane title and the folder, with the home folder written as
+.BR ~ .
+.TP
+.B pane zoom
+Switch to the pane picked and zoom it. A window already zoomed stays zoomed.
+.TP
+.B window link
+Link the window picked into the session under the popup. A window that session
+already holds is not linked again, and a message says so.
+.TP
+.BR sidebar " [" toggle | open | close "] [" \fIclient\fP ]
+Keep a narrow pane on the left of the client's window holding a tree of
+sessions, windows and panes. tmux hooks move it with the client and redraw it,
+and it waits while the window is zoomed. In it,
+.B j
+and
+.B k
+or the arrows move,
+.B Enter
+switches,
+.B /
+filters the panes in fzf,
+.B h
+and
+.B l
+fold and unfold,
+.B w
+cycles the width presets and
+.B q
+closes it. Each client has its own. The hooks run
+.BR "sidebar follow" ,
+and the pane runs
+.BR "sidebar run" .
 .TP
 .B tree
 Pick any session, window or pane and go there.
@@ -259,6 +301,17 @@ default.
 .BR @fzf_revamped_arrange_key ", " @fzf_revamped_buffer_key ", " @fzf_revamped_projects_key
 The pane arranger, the buffer picker and the project sessions. Unbound by
 default.
+.TP
+.BR @fzf_revamped_zoom_key ", " @fzf_revamped_link_key
+Pane zoom and window link. Unbound by default.
+.TP
+.B @fzf_revamped_sidebar_key
+The key that toggles the sidebar. The default is
+.BR off .
+.TP
+.B @fzf_revamped_sidebar_widths
+The sidebar widths in columns, the first one used when it opens. The default is
+.BR "30 40 60" .
 .TP
 .BR @fzf_revamped_popup_width ", " @fzf_revamped_popup_height
 The popup size. The defaults are

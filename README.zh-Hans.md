@@ -88,6 +88,9 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped apply` | 立即绑定按键；插件加载时入口点会运行它 |
 | `fzf-revamped list` | 打印 apply 会做的每个绑定；`--json` 输出一个对象 |
 | 带选择器名称的 `fzf-revamped` | 带上选择器名称时，像按键一样运行该选择器；见选择器一节 |
+| `fzf-revamped pane zoom` | 切换到所选窗格并将其缩放；已缩放的窗口保持缩放 |
+| `fzf-revamped window link` | 将所选窗口链接到当前会话；若已在其中则不做任何事 |
+| `fzf-revamped sidebar` | `toggle`（默认）、`open` 或 `close` 树形侧边栏；见侧边栏 |
 | `fzf-revamped doctor` | 每个依赖一行，包括被他人占用的默认按键 |
 | `fzf-revamped version` | 版本，然后是 tmux 版本 |
 | `fzf-revamped help` | 帮助页；`man fzf-revamped` 记录相同的命令和设置 |
@@ -101,8 +104,9 @@ set -g @fzf_revamped_last_key 'L'
 | `@fzf_revamped_preview` | `off` | `on` 或 `1` 时在切换选择器中显示光标下的窗格 |
 | `@fzf_revamped_mru` | `off` | `on` 时按最后连接时间排列会话 |
 | `@fzf_revamped_projects` | `~/.config/fzf-revamped/projects` | 项目选择器读取的文件，每行一个文件夹；设置了 `XDG_CONFIG_HOME` 时位于其下 |
+| `@fzf_revamped_sidebar_widths` | `30 40 60` | 侧边栏宽度（列数）；打开时使用第一个 |
 
-每个选项也可以写成用短横线连接的命令选项，例如 `--session-key S`，以及环境变量，例如 `FZF_REVAMPED_SESSION_KEY`；命令行优先于环境变量，环境变量优先于 tmux 选项。以 tmux 选项给出的 `preview`、`mru` 和 `projects` 在选择器运行时读取；通过命令行或环境变量传给 `fzf-revamped apply` 的值会带到它绑定的按键上。空的 tmux 选项表示使用默认值。`doctor` 会指出值无法识别的设置。
+每个选项也可以写成用短横线连接的命令选项，例如 `--session-key S`，以及环境变量，例如 `FZF_REVAMPED_SESSION_KEY`；命令行优先于环境变量，环境变量优先于 tmux 选项。以 tmux 选项给出的 `preview`、`mru`、`projects` 和 `sidebar_widths` 在选择器运行时读取；通过命令行或环境变量传给 `fzf-revamped apply` 的值会带到它绑定的按键上。空的 tmux 选项表示使用默认值。`doctor` 会指出值无法识别的设置。
 
 <a id="选择器"></a>
 
@@ -129,10 +133,30 @@ set -g @fzf_revamped_last_key 'L'
 | `@fzf_revamped_arrange_key` | `arrange` | 先询问 `join`、`break`、`swap`、`layout` 或 `resize`，然后把一个窗格并入当前窗口、把一个窗格移到独立的窗口、与当前窗格交换、重新排列当前窗口，或把当前窗格的边缘移动 5、10 或 20 格；`arrange join` 等写法会跳过第一个列表 |
 | `@fzf_revamped_buffer_key` | `buffers paste` | 把选中的 tmux 缓冲区粘贴到当前窗格；`buffers delete` 则删除它 |
 | `@fzf_revamped_projects_key` | `projects` | 在项目文件列出的文件夹打开会话；已在运行的会话带 `*` 标记，选中后切换过去 |
+| `@fzf_revamped_zoom_key` | `pane zoom` | 切换到所选窗格并将其缩放 |
+| `@fzf_revamped_link_key` | `window link` | 将所选窗口链接到当前会话；已在其中时改为显示一条消息 |
+| `@fzf_revamped_sidebar_key`，`off` | `sidebar toggle` | 打开或关闭树形侧边栏，不使用弹窗 |
 
 `window kill`、`pane kill`、`multi-kill window` 和 `multi-kill pane` 没有按键，从命令行运行。列表的每一行都把目标放在隐藏的第一列，所以名为 `feature/login` 的窗口或含空格的会话也能正确定位。
 
 项目文件每行写一个文件夹。带 `*` 的行会列出它匹配的所有文件夹，`~` 表示主目录，以 `#` 开头的行会被跳过。会话以文件夹名命名。
+
+窗格列表的每一行显示会话、窗口序号和名称、窗格序号、命令、窗格标题和文件夹，主目录写作 `~`。
+
+<a id="sidebar"></a>
+
+## 侧边栏
+
+`fzf-revamped sidebar` 在窗口左侧保留一个窄窗格，显示会话、窗口和窗格的树。tmux 钩子负责重绘，并让它随你移动到所访问的每个窗口，不做轮询；窗口处于缩放状态时，它留在原处。每个客户端各有一个。只剩侧边栏的窗口会在你离开时关闭。需要 tmux 3.2 或更高版本。
+
+| 侧边栏中的按键 | 作用 |
+| :--- | :--- |
+| `j`、`k` 或方向键 | 移动 |
+| `Enter` | 切换到该行 |
+| `/` | 在 fzf 中筛选窗格并切换到所选项 |
+| `h`、`l` | 折叠和展开 |
+| `w` | 循环切换 `@fzf_revamped_sidebar_widths` 中的宽度 |
+| `q` | 关闭侧边栏 |
 
 <a id="界面"></a>
 
@@ -216,7 +240,16 @@ set -g @fzf_revamped_last_key 'L'
 <td width="50%" valign="top"><img src="screens/accent.png" alt="fzf-revamped：来自 FZF_REVAMPED_ACCENT 的强调色"><br><sub>来自 <code>FZF_REVAMPED_ACCENT</code> 的强调色，来自 <code>stills.tape</code></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><img src="screens/pane-rows.png" alt="fzf-revamped: 带标题和文件夹的窗格列表"><br><sub>带标题和文件夹的窗格列表，来自 <code>pane.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/zoomed.png" alt="fzf-revamped: 缩放后的所选窗格"><br><sub>缩放后的所选窗格，来自 <code>zoom-link.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/linked.png" alt="fzf-revamped: 链接到当前会话的窗口"><br><sub>链接到当前会话的窗口，来自 <code>zoom-link.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar.png" alt="fzf-revamped: 树形侧边栏"><br><sub>树形侧边栏，来自 <code>sidebar.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/sidebar-follow.png" alt="fzf-revamped: 切换到另一个窗口后的侧边栏"><br><sub>切换到另一个窗口后的侧边栏，来自 <code>sidebar.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar-folded.png" alt="fzf-revamped: 侧边栏中折叠的窗口"><br><sub>侧边栏中折叠的窗口，来自 <code>sidebar.tape</code></sub></td>
 </tr>
 </table>
 

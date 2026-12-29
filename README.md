@@ -88,6 +88,9 @@ set -g @fzf_revamped_last_key 'L'
 | `fzf-revamped apply` | Binds the keys now; the entry point runs it when tmux loads the plugin |
 | `fzf-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `fzf-revamped` with a picker name | Runs that picker, as its key does; see Pickers |
+| `fzf-revamped pane zoom` | Switches to the pane picked and zooms it; a zoomed window stays zoomed |
+| `fzf-revamped window link` | Links the window picked into this session, unless it is already there |
+| `fzf-revamped sidebar` | `toggle`, the default, `open` or `close` the tree sidebar; see Sidebar |
 | `fzf-revamped doctor` | One row per dependency, a default key someone else holds included |
 | `fzf-revamped version` | The version, then the tmux version |
 | `fzf-revamped help` | The help page; `man fzf-revamped` documents the same commands and settings |
@@ -101,8 +104,9 @@ set -g @fzf_revamped_last_key 'L'
 | `@fzf_revamped_preview` | `off` | `on` or `1` shows the pane under the cursor in the switch pickers |
 | `@fzf_revamped_mru` | `off` | `on` orders sessions by their last attach |
 | `@fzf_revamped_projects` | `~/.config/fzf-revamped/projects` | The file the projects picker reads, one folder per line; under `XDG_CONFIG_HOME` when that is set |
+| `@fzf_revamped_sidebar_widths` | `30 40 60` | Sidebar widths in columns; the first is used when it opens |
 
-Every option is also a command option with dashes, such as `--session-key S`, and an environment variable, such as `FZF_REVAMPED_SESSION_KEY`; the command line wins over the environment, and the environment over the tmux option. A `preview`, `mru` or `projects` given as a tmux option is read when a picker runs, and one given to `fzf-revamped apply` on the command line or in the environment rides on the keys it binds. An empty tmux option means its default. `doctor` names any setting that holds a value the plugin does not know.
+Every option is also a command option with dashes, such as `--session-key S`, and an environment variable, such as `FZF_REVAMPED_SESSION_KEY`; the command line wins over the environment, and the environment over the tmux option. A `preview`, `mru`, `projects` or `sidebar_widths` given as a tmux option is read when a picker runs, and one given to `fzf-revamped apply` on the command line or in the environment rides on the keys it binds. An empty tmux option means its default. `doctor` names any setting that holds a value the plugin does not know.
 
 <a id="pickers"></a>
 
@@ -129,10 +133,30 @@ Every option is also a command option with dashes, such as `--session-key S`, an
 | `@fzf_revamped_arrange_key` | `arrange` | Asks for `join`, `break`, `swap`, `layout` or `resize`, then brings a pane into this window, moves one into its own window, swaps one with this pane, lays this window out, or moves an edge of this pane by 5, 10 or 20 cells; `arrange join` and the others skip the first list |
 | `@fzf_revamped_buffer_key` | `buffers paste` | Pastes the tmux buffer picked into this pane; `buffers delete` deletes it |
 | `@fzf_revamped_projects_key` | `projects` | Opens a session at a folder from the projects file, or switches to it when it is running, marked with `*` |
+| `@fzf_revamped_zoom_key` | `pane zoom` | Switches to the pane picked and zooms it |
+| `@fzf_revamped_link_key` | `window link` | Links the window picked into this session; a window already there gets a message instead |
+| `@fzf_revamped_sidebar_key`, `off` | `sidebar toggle` | Opens or closes the tree sidebar, with no popup |
 
 `window kill`, `pane kill`, `multi-kill window` and `multi-kill pane` have no key and run from the command line. Every list line carries its target as a hidden first column, so a window named `feature/login` or a session with a space still resolves.
 
 The projects file holds one folder per line. A line with a `*` lists every folder it matches, `~` is the home folder, and a line that starts with `#` is skipped. Each session is named after its folder.
+
+Each line of the pane list shows the session, the window index and name, the pane index, the command, the pane title and the folder, with your home folder written as `~`.
+
+<a id="sidebar"></a>
+
+## Sidebar
+
+`fzf-revamped sidebar` keeps a narrow pane on the left of your window with a tree of sessions, windows and panes. tmux hooks redraw it and move it with you to each window you visit, with no polling; while a window is zoomed it stays where it was. Each client has its own. A window left with only the sidebar closes when you move away from it. It needs tmux 3.2 or later.
+
+| Key in the sidebar | What it does |
+| :--- | :--- |
+| `j`, `k` or the arrows | Move |
+| `Enter` | Switch to the row |
+| `/` | Filter the panes in fzf and switch to the one picked |
+| `h`, `l` | Fold and unfold |
+| `w` | Cycle through `@fzf_revamped_sidebar_widths` |
+| `q` | Close the sidebar |
 
 <a id="screens"></a>
 
@@ -216,7 +240,16 @@ The projects file holds one folder per line. A line with a `*` lists every folde
 <td width="50%" valign="top"><img src="screens/accent.png" alt="fzf-revamped: An accent from FZF_REVAMPED_ACCENT"><br><sub>An accent from <code>FZF_REVAMPED_ACCENT</code>, from <code>stills.tape</code></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><img src="screens/pane-rows.png" alt="fzf-revamped: The pane list with title and folder"><br><sub>The pane list with title and folder, from <code>pane.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/zoomed.png" alt="fzf-revamped: The picked pane, zoomed"><br><sub>The picked pane, zoomed, from <code>zoom-link.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/linked.png" alt="fzf-revamped: A window linked into this session"><br><sub>A window linked into this session, from <code>zoom-link.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar.png" alt="fzf-revamped: The tree sidebar"><br><sub>The tree sidebar, from <code>sidebar.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/sidebar-follow.png" alt="fzf-revamped: The sidebar after moving to another window"><br><sub>The sidebar after moving to another window, from <code>sidebar.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/sidebar-folded.png" alt="fzf-revamped: A folded window in the sidebar"><br><sub>A folded window in the sidebar, from <code>sidebar.tape</code></sub></td>
 </tr>
 </table>
 

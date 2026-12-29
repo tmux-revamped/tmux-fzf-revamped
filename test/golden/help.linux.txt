@@ -7,6 +7,11 @@ usage:
   fzf-revamped palette               run a tmux command from a short list
   fzf-revamped session|window|pane [switch|kill]
                                      switch to or kill the one picked
+  fzf-revamped pane zoom             switch to the pane picked and zoom it
+  fzf-revamped window link           link the window picked into this session
+  fzf-revamped sidebar [toggle|open|close] [CLIENT]
+                                     keep a tree of sessions, windows and
+                                     panes in a pane on the left
   fzf-revamped tree                  pick any session, window or pane
   fzf-revamped create                switch to a session, or create one
                                      named after what was typed
@@ -77,6 +82,10 @@ tmux options:
   @fzf_revamped_arrange_key     key of the pane arranger (unbound)
   @fzf_revamped_buffer_key      key of the buffer picker (unbound)
   @fzf_revamped_projects_key    key of the project sessions (unbound)
+  @fzf_revamped_zoom_key        key of pane zoom (unbound)
+  @fzf_revamped_link_key        key of window link (unbound)
+  @fzf_revamped_sidebar_key     key that toggles the sidebar (off)
+  @fzf_revamped_sidebar_widths  sidebar widths in columns (30 40 60)
   @fzf_revamped_popup_width     popup width (60%)
   @fzf_revamped_popup_height    popup height (50%)
   @fzf_revamped_popup_border    rounded, single, double, heavy, simple,
@@ -92,9 +101,12 @@ notes:
   binding goes to tmux in one call. A key opens a popup, or a window before
   tmux 3.2, that runs one of the commands above. Every list line carries the
   target as a hidden first column, so a name with a space or a slash still
-  resolves. A preview, mru or projects given as a tmux option is read when a
-  picker runs; one given to apply on the command line or in the environment
-  rides on the keys it binds. The broadcast prompt keeps its text in
+  resolves. A preview, mru, projects or sidebar widths given as a tmux option
+  is read when it is used; one given to apply on the command line or in the
+  environment rides on the keys it binds. In the sidebar, j and k or the arrows
+  move, Enter switches, / filters, h and l fold and unfold, w cycles the widths
+  and q closes it. tmux hooks call sidebar follow, and the sidebar pane itself
+  runs sidebar run. The broadcast prompt keeps its text in
   @fzf_revamped_broadcast_text until the pane picker reads it. The projects
   file holds one folder per line: a line with a * lists every folder it
   matches, ~ is the home folder, and a line that starts with # is skipped.

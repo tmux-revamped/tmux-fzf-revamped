@@ -28,8 +28,20 @@ _fzf_revamped() {
     _fzf_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
-  session | window | pane)
+  session)
     _fzf_revamped_reply -W "switch kill" -- "${cur}" || :
+    return
+    ;;
+  window)
+    _fzf_revamped_reply -W "switch kill link" -- "${cur}" || :
+    return
+    ;;
+  pane)
+    _fzf_revamped_reply -W "switch kill zoom" -- "${cur}" || :
+    return
+    ;;
+  sidebar)
+    _fzf_revamped_reply -W "toggle open close" -- "${cur}" || :
     return
     ;;
   urls)
@@ -60,13 +72,13 @@ _fzf_revamped() {
     _fzf_revamped_reply -W "session window pane" -- "${cur}" || :
     return
     ;;
-  --palette-key | --session-key | --window-key | --pane-key | --kill-key | --tree-key | --create-key | --url-key | --cheatsheet-key | --process-key | --rename-key | --multikill-key | --broadcast-key | --zoxide-key | --last-key | --move-key | --arrange-key | --buffer-key | --projects-key | --popup-width | --popup-height)
+  --palette-key | --session-key | --window-key | --pane-key | --kill-key | --tree-key | --create-key | --url-key | --cheatsheet-key | --process-key | --rename-key | --multikill-key | --broadcast-key | --zoxide-key | --last-key | --move-key | --arrange-key | --buffer-key | --projects-key | --zoom-key | --link-key | --sidebar-key | --sidebar-widths | --popup-width | --popup-height)
     return
     ;;
   *) ;;
   esac
 
-  _fzf_revamped_reply -W "apply list session window pane tree create urls palette cheatsheet process rename multi-kill broadcast zoxide last move-window arrange buffers projects preview doctor version help --json --theme --palette-key --session-key --window-key --pane-key --kill-key --tree-key --create-key --url-key --cheatsheet-key --process-key --rename-key --multikill-key --broadcast-key --zoxide-key --last-key --move-key --arrange-key --buffer-key --projects-key --popup-width --popup-height --popup-border --preview --mru --projects" -- "${cur}" || :
+  _fzf_revamped_reply -W "apply list session window pane tree create urls palette cheatsheet process rename multi-kill broadcast zoxide last move-window arrange buffers projects preview sidebar doctor version help --json --theme --palette-key --session-key --window-key --pane-key --kill-key --tree-key --create-key --url-key --cheatsheet-key --process-key --rename-key --multikill-key --broadcast-key --zoxide-key --last-key --move-key --arrange-key --buffer-key --projects-key --zoom-key --link-key --sidebar-key --sidebar-widths --popup-width --popup-height --popup-border --preview --mru --projects" -- "${cur}" || :
 }
 
 complete -F _fzf_revamped fzf-revamped

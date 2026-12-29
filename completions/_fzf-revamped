@@ -24,6 +24,7 @@ _fzf_revamped() {
     'buffers:paste or delete a tmux buffer'
     'projects:open a session at a project folder'
     'preview:print a pane'
+    'sidebar:toggle, open or close the tree sidebar'
     'doctor:check this machine'
     'version:print the version'
     'help:print the help page'
@@ -51,6 +52,10 @@ _fzf_revamped() {
     '--arrange-key[key of the arrange]:value:' \
     '--buffer-key[key of the buffers]:value:' \
     '--projects-key[key of the projects]:value:' \
+    '--zoom-key[key of the zoom]:value:' \
+    '--link-key[key of the link]:value:' \
+    '--sidebar-key[key of the sidebar]:value:' \
+    '--sidebar-widths[sidebar widths in columns]:value:' \
     '--popup-width[popup width]:value:' \
     '--popup-height[popup height]:value:' \
     '--popup-border[popup border]:value:(rounded single double heavy simple padded none)' \
