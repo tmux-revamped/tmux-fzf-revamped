@@ -63,6 +63,4 @@ Guidance for anyone, human or agent, changing tmux-fzf-revamped. What it is and 
 
 ## Gaps against FAMILY.md
 
-As of 2026-12-28:
-
-- The screens of `pane.tape`, `zoom-link.tape` and `sidebar.tape` are not recorded yet, and the screens that show the pane list, `list` and the help page predate this change. Ends when `make screens` runs.
+As of 2026-12-29, none.
