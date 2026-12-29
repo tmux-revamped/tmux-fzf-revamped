@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.4.0](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.4...v2.4.0) (2026-12-29)
+
+### Bug Fixes
+
+* drop the fzf preview a person sets for files ([21cea13](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/21cea13b0a2780e5c615dcb79b3563fe787480e6))
+
+### Features
+
+* add pane zoom, window link and a sidebar ([f99f21d](https://github.com/tmux-revamped/tmux-fzf-revamped/commit/f99f21d366aa63d9fcfc048efced77fc29a7413f))
+
 ## [2.3.4](https://github.com/tmux-revamped/tmux-fzf-revamped/compare/v2.3.3...v2.3.4) (2026-12-28)
 
 ### Bug Fixes
